@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0A2540" />
+  <title>Piedmont Perfusion | On-Call Schedule</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            piedmont: {
+              navy: '#0A2540',
+              teal: '#0D9488',
+              tealLight: '#14B8A6',
+              slate: '#1E293B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth scrolling and mobile tap highlights */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    /* Hide scrollbar for horizontal filter strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Bottom sheet slide-up animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ==================== TOP APP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-[#0A2540] text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 pt-3 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-inner shrink-0">
+            <!-- Heart/Perfusion Pulse SVG Icon -->
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Piedmont Hospital</span>
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-teal-400"></span>
+            </div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate leading-tight">
+              Organ Perfusion On-Call
+            </h1>
+          </div>
+        </div>
+
+        <!-- Right Header Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Dark/Light Theme Toggle -->
+          <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Dark Mode"
+            class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-slate-200">
+            <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <!-- Manager Mode Button -->
+          <button id="managerToggleBtn" onclick="handleManagerButtonClick()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition active:scale-95 bg-white/10 hover:bg-white/20 text-white border border-white/15">
+            <svg id="lockIcon" class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="managerBtnLabel">Manager</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Manager Toolbar (Visible only when unlocked) -->
+      <div id="managerBanner" class="hidden mt-3 pt-2.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs text-teal-200 font-medium">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30 font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
+            Edit Mode Active
+          </span>
+          <span class="hidden sm:inline text-slate-300">Tap any day to assign 1–4 call tiers.</span>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button onclick="openSyncModal()"
+            class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1 shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9"></path>
+            </svg>
+            Google Sheet Sync
+          </button>
+          <button onclick="openRosterModal()"
+            class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold flex items-center gap-1 shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            Team Roster
+          </button>
+          <button onclick="openExportModal()"
+            class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            Share / Backup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Segmented View Switcher Bar (Spacious Mobile-First Layout — Zero Squeezing) -->
+    <div class="bg-[#071B30] px-3 sm:px-4 py-2.5 border-t border-white/10">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <!-- Full-Width 4-Column Grid on Mobile so Day, Week, Month, 3-Month never squeeze -->
+        <div class="grid grid-cols-4 gap-1 bg-white/10 p-1 rounded-xl w-full sm:w-auto sm:min-w-[380px]" role="tablist">
+          <button onclick="setView('day')" id="tab-day"
+            class="view-tab py-2 px-1.5 sm:px-3.5 rounded-lg text-xs font-bold transition text-center whitespace-nowrap">
+            Day
+          </button>
+          <button onclick="setView('week')" id="tab-week"
+            class="view-tab py-2 px-1.5 sm:px-3.5 rounded-lg text-xs font-bold transition text-center whitespace-nowrap">
+            Week
+          </button>
+          <button onclick="setView('month')" id="tab-month"
+            class="view-tab py-2 px-1.5 sm:px-3.5 rounded-lg text-xs font-bold transition text-center whitespace-nowrap">
+            Month
+          </button>
+          <button onclick="setView('3month')" id="tab-3month"
+            class="view-tab py-2 px-1 sm:px-3.5 rounded-lg text-xs font-bold transition text-center whitespace-nowrap">
+            3-Month
+          </button>
+        </div>
+
+        <!-- Secondary Utility Row: Cloud Sync Status Pill, Today & Share -->
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <!-- Live Google Sheet Sync Status Pill + Settings Gear -->
+          <div class="flex items-center rounded-xl bg-white/10 border border-white/10 overflow-hidden">
+            <button id="syncStatusPill" onclick="handleSyncPillClick()"
+              class="flex items-center gap-1.5 px-2.5 py-1.5 hover:bg-white/15 text-[11px] font-semibold text-slate-200 transition active:scale-95">
+              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="syncStatusText">Local Mode</span>
+              <svg id="syncRefreshIcon" class="w-3 h-3 text-slate-300 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+            <button onclick="openSyncModal()" title="Google Sheet Sync Settings" aria-label="Google Sheet Sync Settings"
+              class="px-2 py-1.5 border-l border-white/10 hover:bg-white/15 text-slate-300 hover:text-white transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="jumpToToday()"
+              class="px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 border border-teal-400/30 text-xs font-bold transition active:scale-95 whitespace-nowrap">
+              Today
+            </button>
+            <button onclick="openExportModal()" aria-label="Share Schedule"
+              class="sm:hidden p-1.5 rounded-xl bg-white/10 text-slate-200 hover:bg-white/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                <polyline points="16 6 12 2 8 6"></polyline>
+                <line x1="12" y1="2" x2="12" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-4 pb-24">
+
+    <!-- Team Filter Strip (Always visible for instant person highlighting) -->
+    <section class="mb-4">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Perfusionist Filter & Color Legend
+        </span>
+        <span id="activeFilterHint" class="text-[11px] text-teal-600 dark:text-teal-400 font-medium hidden">
+          Showing highlighted shifts
+        </span>
+      </div>
+      <div id="teamFilterStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Date Navigation Bar (Adapts to Day / Week / Month / 3-Month) -->
+    <section class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-3 py-2.5 mb-4 shadow-sm">
+      <button onclick="navigatePeriod(-1)" aria-label="Previous Period"
+        class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition text-slate-600 dark:text-slate-300">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <div class="text-center">
+        <h2 id="periodTitle" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
+          December 2026
+        </h2>
+        <p id="periodSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+          Primary, Secondary, 3rd & 4th Call Coverage
+        </p>
+      </div>
+
+      <button onclick="navigatePeriod(1)" aria-label="Next Period"
+        class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition text-slate-600 dark:text-slate-300">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Dynamic View Container -->
+    <div id="viewContainer"></div>
+
+  </main>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
+    <div class="bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg border border-white/10 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+      <span id="toastMessage">Saved</span>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: MANAGER PIN UNLOCK ==================== -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Manager Unlock</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Enter PIN to edit call schedule</p>
+          </div>
+        </div>
+        <button onclick="closeModal('pinModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mb-3">
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+          onkeydown="if(event.key==='Enter') verifyPin()"
+          class="w-full text-center text-2xl tracking-[0.5em] font-extrabold py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <p id="pinError" class="text-xs text-rose-500 font-semibold mt-1.5 hidden text-center">Incorrect PIN. Try 1234.</p>
+      </div>
+
+      <!-- Subtle Helper Tooltip for Demo/Testing -->
+      <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 rounded-xl px-3 py-2 mb-4 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <span>Demo Manager PIN: <strong class="text-slate-700 dark:text-slate-200 font-mono">1234</strong></span>
+        <button type="button" onclick="document.getElementById('pinInput').value='1234'; verifyPin();"
+          class="text-teal-600 dark:text-teal-400 font-bold hover:underline">
+          Auto-fill
+        </button>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="closeModal('pinModal')"
+          class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">
+          Cancel
+        </button>
+        <button onclick="verifyPin()"
+          class="flex-1 py-2.5 rounded-xl bg-[#0A2540] hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-bold shadow-sm">
+          Unlock Editing
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: DAY DETAIL / MANAGER SHIFT EDITOR ==================== -->
+  <div id="dayModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl animate-slide-up">
+      <!-- Modal Header -->
+      <div class="px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="dayModalBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-300">
+              On-Call Coverage
+            </span>
+            <span id="dayModalModeTag" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 hidden">
+              Manager Edit
+            </span>
+          </div>
+          <h3 id="dayModalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
+            Sunday, Dec 6, 2026
+          </h3>
+        </div>
+        <button onclick="closeModal('dayModal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div id="dayModalBody" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Populated dynamically for either Read-Only View or Manager Edit -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div id="dayModalFooter" class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90 rounded-b-3xl flex items-center justify-between gap-2">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: TEAM ROSTER MANAGER ==================== -->
+  <div id="rosterModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl animate-slide-up">
+      <div class="px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Perfusion Team Roster</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Assign unique colors, roles & pager numbers</p>
+        </div>
+        <button onclick="closeModal('rosterModal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Add / Edit Member Form -->
+        <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="rosterFormTitle" class="text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+              Add New Perfusionist
+            </span>
+            <button id="cancelEditMemberBtn" onclick="resetMemberForm()" class="hidden text-xs text-slate-500 hover:underline">
+              Cancel Edit
+            </button>
+          </div>
+          <input type="hidden" id="editMemberId" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="memberNameInput" type="text" placeholder="Full Name (e.g., Gladys Leonardo)"
+              class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <input id="memberRoleInput" type="text" placeholder="Title (e.g., Senior Perfusionist, CCP)"
+              class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+            <input id="memberPhoneInput" type="tel" placeholder="Cell / Pager (e.g., 404-555-0192)"
+              class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <!-- Color Swatch Picker -->
+            <div id="colorPalettePicker" class="flex items-center gap-1.5 flex-wrap">
+              <!-- Swatches injected by JS -->
+            </div>
+          </div>
+          <button onclick="saveTeamMember()"
+            class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow-sm transition">
+            Save Team Member
+          </button>
+        </div>
+
+        <!-- Active Roster List -->
+        <div id="rosterListContainer" class="space-y-2">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: SHARE / EXPORT / BACKUP ==================== -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl animate-slide-up">
+      <div class="px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Share & Backup Schedule</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Send call summary to team or export data</p>
+        </div>
+        <button onclick="closeModal('exportModal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Formatted Text Summary for SMS / WhatsApp / Email -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              7-Day Call Summary (SMS / Team Text)
+            </label>
+            <button onclick="copySummaryText()"
+              class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition">
+              Copy Text
+            </button>
+          </div>
+          <textarea id="shareSummaryTextarea" rows="7" readonly
+            class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-700 dark:text-slate-200 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportCSV()"
+            class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>Download CSV (Excel)</span>
+          </button>
+          <button onclick="exportJSON()"
+            class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>Export JSON Backup</span>
+          </button>
+        </div>
+
+        <!-- Import / Reset Section (Manager Mode) -->
+        <div id="backupManagerControls" class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Restore JSON Backup:</label>
+            <label class="px-3 py-1.5 rounded-xl bg-[#0A2540] dark:bg-teal-700 text-white text-xs font-bold cursor-pointer hover:opacity-90">
+              Choose File
+              <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">Reset demo schedule to defaults:</span>
+            <button onclick="resetDemoData()"
+              class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold">
+              Reset Demo Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: GOOGLE SHEETS LIVE SYNC SETTINGS ==================== -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl animate-slide-up">
+      <div class="px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Google Sheets Cloud Sync</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Real-time schedule sync across all team phones</p>
+          </div>
+        </div>
+        <button onclick="closeModal('syncModal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Connection Status Banner -->
+        <div id="syncModalStatusBox" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Connection Status</span>
+            <span id="syncModalStatusLabel" class="text-xs font-bold text-slate-800 dark:text-slate-100">Not connected (Saving to this device only)</span>
+          </div>
+          <span id="syncLastTime" class="text-[11px] text-slate-400 font-medium"></span>
+        </div>
+
+        <!-- Apps Script URL Input -->
+        <div>
+          <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
+            Google Apps Script Web App URL
+          </label>
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+            Once connected, any edits made in Manager Mode automatically push to your Google Sheet, and team members see updates immediately.
+          </p>
+        </div>
+
+        <!-- Sync Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="saveGasUrlAndPull()"
+            class="py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shadow-sm transition">
+            Save & Pull From Sheet
+          </button>
+          <button onclick="pushScheduleToGoogleSheet(true)"
+            class="py-2.5 px-3 rounded-xl bg-[#0A2540] hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-extrabold shadow-sm transition">
+            Push Local Data to Sheet
+          </button>
+        </div>
+
+        <div id="disconnectGasRow" class="hidden pt-1 flex justify-end">
+          <button onclick="disconnectGoogleSheet()" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline">
+            Disconnect Google Sheet
+          </button>
+        </div>
+
+        <!-- Step-by-Step Setup Instructions + One-Click Copy Script -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              2-Minute Google Sheet Setup
+            </span>
+            <button onclick="copyAppsScriptCode()"
+              class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              Copy Code.gs
+            </button>
+          </div>
+          <ol class="text-xs text-slate-600 dark:text-slate-400 space-y-1 list-decimal list-inside leading-relaxed">
+            <li>Create a new <strong>Google Sheet</strong> (e.g., <em>Piedmont Perfusion Schedule</em>).</li>
+            <li>Click <strong>Extensions → Apps Script</strong>, delete existing code, and paste the copied <code class="font-mono text-teal-600 dark:text-teal-400">Code.gs</code>.</li>
+            <li>Click <strong>Deploy → New deployment → Web app</strong>. Set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>.</li>
+            <li>Copy the <strong>Web app URL</strong>, paste it above, and click <strong>Push Local Data to Sheet</strong>.</li>
+          </ol>
+          <textarea id="gasScriptCodeBox" rows="5" readonly
+            class="w-full p-2.5 rounded-xl bg-slate-900 text-teal-300 font-mono text-[10px] border border-slate-700 focus:outline-none"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // ---------- 1. CONSTANTS & CURATED HIGH-CONTRAST COLOR PALETTE ----------
+    const STORAGE_KEY = 'piedmont_perfusion_schedule_v1';
+    const GAS_URL_STORAGE_KEY = 'piedmont_perfusion_gas_url_v1';
+    const MANAGER_PIN = '1234';
+
+    const COLOR_PALETTE = [
+      { id: 'teal',    name: 'Clinical Teal',   hex: '#0D9488', soft: 'bg-teal-500/10 text-teal-800 dark:text-teal-200 border-teal-500/30' },
+      { id: 'indigo',  name: 'Piedmont Indigo', hex: '#4F46E5', soft: 'bg-indigo-500/10 text-indigo-800 dark:text-indigo-200 border-indigo-500/30' },
+      { id: 'rose',    name: 'Cardiac Rose',    hex: '#E11D48', soft: 'bg-rose-500/10 text-rose-800 dark:text-rose-200 border-rose-500/30' },
+      { id: 'amber',   name: 'Surgical Amber',  hex: '#D97706', soft: 'bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-500/30' },
+      { id: 'emerald', name: 'Scrub Emerald',   hex: '#059669', soft: 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 border-emerald-500/30' },
+      { id: 'purple',  name: 'Royal Violet',    hex: '#7C3AED', soft: 'bg-purple-500/10 text-purple-800 dark:text-purple-200 border-purple-500/30' },
+      { id: 'sky',     name: 'Oxygen Sky',      hex: '#0284C7', soft: 'bg-sky-500/10 text-sky-800 dark:text-sky-200 border-sky-500/30' },
+      { id: 'orange',  name: 'Pulse Coral',     hex: '#EA580C', soft: 'bg-orange-500/10 text-orange-800 dark:text-orange-200 border-orange-500/30' }
+    ];
+
+    const CALL_TIERS = [
+      {
+        short: '1st',
+        label: 'Primary (1st Call)',
+        desc: 'First response OR / Transplant activation',
+        badgeClass: 'bg-rose-600 text-white shadow-2xs'
+      },
+      {
+        short: '2nd',
+        label: 'Secondary (2nd Call)',
+        desc: 'Concurrent case & immediate backup',
+        badgeClass: 'bg-amber-500 text-slate-950 shadow-2xs'
+      },
+      {
+        short: '3rd',
+        label: '3rd Call (Backup)',
+        desc: 'Organ procurement / ECMO support',
+        badgeClass: 'bg-sky-600 text-white shadow-2xs'
+      },
+      {
+        short: '4th',
+        label: '4th Call (Reserve)',
+        desc: 'Multi-organ surge & relief reserve',
+        badgeClass: 'bg-slate-600 text-white shadow-2xs'
+      }
+    ];
+
+    // Google Apps Script template for two-way Team + Schedule JSON & readable Sheet tabs
+    const GOOGLE_APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('AppData') || ss.insertSheet('AppData');
+  var raw = sheet.getRange('A1').getValue();
+  var output = raw ? String(raw) : JSON.stringify({ empty: true });
+  var cb = e && e.parameter && e.parameter.callback;
+  if (cb) {
+    return ContentService.createTextOutput(cb + '(' + output + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(output).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var dataSheet = ss.getSheetByName('AppData') || ss.insertSheet('AppData');
+  var payload = JSON.parse(e.postData.contents);
+  dataSheet.getRange('A1').setValue(JSON.stringify({
+    updatedAt: new Date().toISOString(),
+    team: payload.team,
+    schedule: payload.schedule
+  }));
+
+  // Batch-write human-readable tab in a single fast operation
+  var viewSheet = ss.getSheetByName('Readable_Schedule') || ss.insertSheet('Readable_Schedule');
+  viewSheet.clear();
+  var teamMap = {};
+  (payload.team || []).forEach(function(m) { teamMap[m.id] = m.name; });
+  var rows = [['Date', 'Primary (1st)', 'Secondary (2nd)', '3rd Call', '4th Call', 'Notes']];
+  Object.keys(payload.schedule || {}).sort().forEach(function(dateKey) {
+    var entry = payload.schedule[dateKey];
+    var a = entry.assignments || [];
+    rows.push([
+      dateKey,
+      teamMap[a[0]] || '',
+      teamMap[a[1]] || '',
+      teamMap[a[2]] || '',
+      teamMap[a[3]] || '',
+      entry.note || ''
+    ]);
+  });
+  viewSheet.getRange(1, 1, rows.length, 6).setValues(rows);
+
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // ---------- 2. APPLICATION STATE ----------
+    let state = {
+      view: 'month', // 'day' | 'week' | 'month' | '3month'
+      anchorDate: new Date(2026, 11, 6), // Sunday, Dec 6, 2026
+      todayDate: new Date(2026, 11, 6),
+      selectedPersonFilter: 'all', // 'all' or member.id
+      isManager: false,
+      selectedColorId: 'teal',
+      editingDateStr: null,
+      draftAssignments: [],
+      draftNote: '',
+      gasUrl: '',
+      syncStatus: 'local', // 'local' | 'syncing' | 'synced' | 'error'
+      lastSyncedAt: null,
+      team: [],
+      schedule: {} // { 'YYYY-MM-DD': { assignments: ['p1', 'p2', ...], note: '...' } }
+    };
+
+    // ---------- 3. DATE & FORMAT UTILITIES ----------
+    function toDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(date, days) {
+      const copy = new Date(date);
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function startOfWeek(date) {
+      const copy = new Date(date);
+      const day = copy.getDay(); // 0 = Sun
+      copy.setDate(copy.getDate() - day);
+      return copy;
+    }
+
+    function isSameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() &&
+             a.getMonth() === b.getMonth() &&
+             a.getDate() === b.getDate();
+    }
+
+    function formatFullDate(date) {
+      return date.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+      });
+    }
+
+    function getColorObj(colorId) {
+      return COLOR_PALETTE.find(c => c.id === colorId) || COLOR_PALETTE[0];
+    }
+
+    function getMember(memberId) {
+      return state.team.find(m => m.id === memberId);
+    }
+
+    // ---------- 4. SEED DATA (3 FULL MONTHS STARTING DEC 2026) ----------
+    function buildDefaultData() {
+      const defaultTeam = [
+        { id: 'p1', name: 'Gladys Leonardo',   role: 'Lead Organ Perfusionist, CCP', phone: '404-555-0141', colorId: 'teal' },
+        { id: 'p2', name: 'Marcus Vance',      role: 'Senior Perfusionist, CCP',      phone: '404-555-0188', colorId: 'indigo' },
+        { id: 'p3', name: 'Elena Rostova',     role: 'Cardiac & Transplant CCP',      phone: '404-555-0163', colorId: 'rose' },
+        { id: 'p4', name: 'Devon Brooks',      role: 'ECMO & Perfusion Specialist',   phone: '404-555-0195', colorId: 'amber' },
+        { id: 'p5', name: 'Priya Nair',        role: 'Organ Perfusionist, CCP',       phone: '404-555-0129', colorId: 'emerald' },
+        { id: 'p6', name: 'Hannah Gallagher',  role: 'Perfusionist, CCP',             phone: '404-555-0174', colorId: 'purple' }
+      ];
+
+      const schedule = {};
+      const ids = defaultTeam.map(m => m.id);
+      const baseStart = new Date(2026, 11, 1); // Dec 1, 2026
+
+      // Populate 105 days (~3.5 months: Dec 2026, Jan 2027, Feb 2027, early Mar 2027)
+      for (let i = 0; i < 105; i++) {
+        const d = addDays(baseStart, i);
+        const key = toDateKey(d);
+        const dow = d.getDay(); // 0=Sun, 6=Sat
+
+        // Realistic staffing:
+        // Weekends (Fri/Sat/Sun) or high-volume days have 3 or 4 perfusionists on call;
+        // Standard weekdays have 2 or 3 perfusionists on call; occasional single-call light holiday/admin days.
+        let count = 2;
+        if (dow === 5 || dow === 6 || dow === 0) {
+          count = (i % 2 === 0) ? 4 : 3;
+        } else if (dow === 2 || dow === 4) {
+          count = 3;
+        } else if (i % 14 === 1) {
+          count = 1; // Example 1-person light coverage day
+        }
+
+        const primaryIdx = i % ids.length;
+        const assignments = [];
+        for (let slot = 0; slot < count; slot++) {
+          assignments.push(ids[(primaryIdx + slot * 2) % ids.length]);
+        }
+
+        let note = '';
+        if (dow === 6 && i % 14 === 5) {
+          note = 'Heart/Lung Transplant & ECMO Standby';
+        } else if (count === 1) {
+          note = 'Light elective OR schedule — single call coverage';
+        }
+
+        schedule[key] = { assignments, note };
+      }
+
+      return { team: defaultTeam, schedule };
+    }
+
+    // ---------- 5. PERSISTENCE (LOCALSTORAGE) ----------
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.team && parsed.schedule) {
+            state.team = parsed.team;
+            state.schedule = parsed.schedule;
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load saved schedule:', err);
+      }
+      const defaults = buildDefaultData();
+      state.team = defaults.team;
+      state.schedule = defaults.schedule;
+      saveState(true);
+    }
+
+    function saveState(skipCloudPush = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          team: state.team,
+          schedule: state.schedule
+        }));
+      } catch (err) {
+        console.warn('Could not save schedule:', err);
+      }
+
+      // Automatically push to Google Sheets when connected & edited
+      if (!skipCloudPush && state.gasUrl) {
+        pushScheduleToGoogleSheet(false);
+      }
+    }
+
+    // ---------- 5B. GOOGLE SHEETS CLOUD SYNC ENGINE ----------
+    function loadGasConfig() {
+      // Allow sharing the connected sheet URL via query param (?sheet=...) for 1-tap team onboarding
+      const params = new URLSearchParams(window.location.search);
+      const paramUrl = params.get('sheet');
+      if (paramUrl && paramUrl.startsWith('https://script.google.com/')) {
+        state.gasUrl = paramUrl.trim();
+        localStorage.setItem(GAS_URL_STORAGE_KEY, state.gasUrl);
+      } else {
+        state.gasUrl = localStorage.getItem(GAS_URL_STORAGE_KEY) || '';
+      }
+      updateSyncStatusUI(state.gasUrl ? 'syncing' : 'local');
+    }
+
+    function updateSyncStatusUI(status) {
+      state.syncStatus = status;
+      const dot = document.getElementById('syncStatusDot');
+      const text = document.getElementById('syncStatusText');
+      const icon = document.getElementById('syncRefreshIcon');
+
+      if (!dot || !text) return;
+
+      if (status === 'synced') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'Sheet Synced';
+        icon.classList.remove('hidden', 'animate-spin');
+      } else if (status === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        text.textContent = 'Syncing...';
+        icon.classList.remove('hidden');
+        icon.classList.add('animate-spin');
+      } else if (status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        text.textContent = 'Sync Retry';
+        icon.classList.remove('hidden', 'animate-spin');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        text.textContent = 'Local Mode';
+        icon.classList.add('hidden');
+      }
+    }
+
+    function handleSyncPillClick() {
+      if (state.gasUrl && state.syncStatus === 'synced' && !state.isManager) {
+        pullScheduleFromGoogleSheet(true);
+      } else {
+        openSyncModal();
+      }
+    }
+
+    async function pullScheduleFromGoogleSheet(notify = false) {
+      if (!state.gasUrl) return;
+      updateSyncStatusUI('syncing');
+
+      // Helper to apply fetched payload
+      const handleFetchedData = async (data) => {
+        if (data && !data.empty && Array.isArray(data.team) && typeof data.schedule === 'object') {
+          state.team = data.team;
+          state.schedule = data.schedule;
+          saveState(true);
+          renderAll();
+          state.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          updateSyncStatusUI('synced');
+          refreshSyncModalStatus();
+          if (notify) showToast('Synced latest schedule from Google Sheet');
+        } else if (data && data.empty) {
+          await pushScheduleToGoogleSheet(notify);
+        } else {
+          updateSyncStatusUI('error');
+          if (notify) showToast('Unexpected response from Google Sheet');
+        }
+      };
+
+      try {
+        const res = await fetch(state.gasUrl, { method: 'GET' });
+        const data = await res.json();
+        await handleFetchedData(data);
+      } catch (err) {
+        // Fallback to JSONP script tag (bypasses strict iframe/CORS redirect blocks)
+        try {
+          const data = await fetchViaJsonp(state.gasUrl);
+          await handleFetchedData(data);
+        } catch (jsonpErr) {
+          console.warn('Google Sheet pull failed:', jsonpErr);
+          updateSyncStatusUI('error');
+          if (notify) showToast('Sync failed — verify Web App access is set to Anyone');
+        }
+      }
+    }
+
+    function fetchViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'piedmontGasCb_' + Date.now();
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(payload) {
+          cleanup();
+          resolve(payload);
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${cbName}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP script error'));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function pushScheduleToGoogleSheet(notify = false) {
+      // If triggered from the Sync Modal, grab & save the URL directly from the input field first
+      const inputEl = document.getElementById('gasUrlInput');
+      if (notify && inputEl) {
+        const typedUrl = inputEl.value.trim();
+        if (!typedUrl || !typedUrl.startsWith('https://')) {
+          showToast('Please paste a valid https:// Apps Script URL');
+          return;
+        }
+        state.gasUrl = typedUrl;
+        localStorage.setItem(GAS_URL_STORAGE_KEY, typedUrl);
+      }
+
+      if (!state.gasUrl) return;
+      updateSyncStatusUI('syncing');
+      try {
+        await fetch(state.gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            team: state.team,
+            schedule: state.schedule
+          })
+        });
+        state.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        updateSyncStatusUI('synced');
+        refreshSyncModalStatus();
+        if (notify) showToast('Schedule pushed to Google Sheet');
+      } catch (err) {
+        console.warn('Google Sheet push failed:', err);
+        updateSyncStatusUI('error');
+        if (notify) showToast('Could not reach Google Sheet URL');
+      }
+    }
+
+    function openSyncModal() {
+      document.getElementById('gasUrlInput').value = state.gasUrl;
+      document.getElementById('gasScriptCodeBox').value = GOOGLE_APPS_SCRIPT_TEMPLATE;
+      refreshSyncModalStatus();
+      openModal('syncModal');
+    }
+
+    function refreshSyncModalStatus() {
+      const label = document.getElementById('syncModalStatusLabel');
+      const timeEl = document.getElementById('syncLastTime');
+      const disconnectRow = document.getElementById('disconnectGasRow');
+      if (!label) return;
+
+      if (state.gasUrl) {
+        label.textContent = 'Connected to Google Sheets';
+        label.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
+        timeEl.textContent = state.lastSyncedAt ? `Last sync: ${state.lastSyncedAt}` : '';
+        disconnectRow.classList.remove('hidden');
+      } else {
+        label.textContent = 'Not connected (Saving to this device only)';
+        label.className = 'text-xs font-bold text-slate-800 dark:text-slate-100';
+        timeEl.textContent = '';
+        disconnectRow.classList.add('hidden');
+      }
+    }
+
+    async function saveGasUrlAndPull() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      if (!url || !url.startsWith('https://')) {
+        showToast('Please paste a valid https:// Apps Script URL');
+        return;
+      }
+      state.gasUrl = url;
+      localStorage.setItem(GAS_URL_STORAGE_KEY, url);
+      refreshSyncModalStatus();
+      await pullScheduleFromGoogleSheet(true);
+      refreshSyncModalStatus();
+    }
+
+    function disconnectGoogleSheet() {
+      state.gasUrl = '';
+      state.lastSyncedAt = null;
+      localStorage.removeItem(GAS_URL_STORAGE_KEY);
+      document.getElementById('gasUrlInput').value = '';
+      updateSyncStatusUI('local');
+      refreshSyncModalStatus();
+      showToast('Disconnected from Google Sheet');
+    }
+
+    function copyAppsScriptCode() {
+      const box = document.getElementById('gasScriptCodeBox');
+      box.select();
+      box.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast('Copied Google Apps Script (Code.gs)');
+    }
+
+    // ---------- 6. THEME & TOAST HELPERS ----------
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+      localStorage.setItem('piedmont_theme', isDark ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('piedmont_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // ---------- 7. MANAGER MODE AUTHENTICATION ----------
+    function handleManagerButtonClick() {
+      if (state.isManager) {
+        state.isManager = false;
+        updateManagerUI();
+        renderAll();
+        showToast('Manager Mode Locked');
+      } else {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinError').classList.add('hidden');
+        openModal('pinModal');
+        setTimeout(() => document.getElementById('pinInput').focus(), 100);
+      }
+    }
+
+    function verifyPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === MANAGER_PIN) {
+        state.isManager = true;
+        closeModal('pinModal');
+        updateManagerUI();
+        renderAll();
+        showToast('Manager Mode Unlocked');
+      } else {
+        document.getElementById('pinError').classList.remove('hidden');
+      }
+    }
+
+    function updateManagerUI() {
+      const btn = document.getElementById('managerToggleBtn');
+      const label = document.getElementById('managerBtnLabel');
+      const lockIcon = document.getElementById('lockIcon');
+      const banner = document.getElementById('managerBanner');
+
+      if (state.isManager) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95 bg-teal-500 text-white shadow-sm';
+        label.textContent = 'Lock';
+        lockIcon.innerHTML = `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path>`;
+        lockIcon.classList.remove('text-amber-300');
+        banner.classList.remove('hidden');
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition active:scale-95 bg-white/10 hover:bg-white/20 text-white border border-white/15';
+        label.textContent = 'Manager';
+        lockIcon.innerHTML = `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>`;
+        lockIcon.classList.add('text-amber-300');
+        banner.classList.add('hidden');
+      }
+    }
+
+    // ---------- 8. NAVIGATION & VIEW SWITCHING ----------
+    function setView(viewName) {
+      state.view = viewName;
+      renderAll();
+    }
+
+    function jumpToToday() {
+      state.anchorDate = new Date(state.todayDate);
+      renderAll();
+      showToast('Jumped to Today (Dec 6, 2026)');
+    }
+
+    function navigatePeriod(delta) {
+      const d = state.anchorDate;
+      if (state.view === 'day') {
+        state.anchorDate = addDays(d, delta);
+      } else if (state.view === 'week') {
+        state.anchorDate = addDays(d, delta * 7);
+      } else if (state.view === 'month') {
+        state.anchorDate = new Date(d.getFullYear(), d.getMonth() + delta, 1);
+      } else if (state.view === '3month') {
+        state.anchorDate = new Date(d.getFullYear(), d.getMonth() + delta, 1);
+      }
+      renderAll();
+    }
+
+    function setPersonFilter(personId) {
+      state.selectedPersonFilter = (state.selectedPersonFilter === personId) ? 'all' : personId;
+      renderAll();
+    }
+
+    // ---------- 9. RENDERING PIPELINE ----------
+    function renderAll() {
+      renderTabs();
+      renderTeamFilterStrip();
+      renderPeriodHeader();
+
+      const container = document.getElementById('viewContainer');
+      if (state.view === 'day') {
+        container.innerHTML = renderDayView();
+      } else if (state.view === 'week') {
+        container.innerHTML = renderWeekView();
+      } else if (state.view === 'month') {
+        container.innerHTML = renderMonthView();
+      } else if (state.view === '3month') {
+        container.innerHTML = renderThreeMonthView();
+      }
+    }
+
+    function renderTabs() {
+      ['day', 'week', 'month', '3month'].forEach(v => {
+        const el = document.getElementById(`tab-${v}`);
+        if (v === state.view) {
+          el.className = 'view-tab py-2 px-1 sm:px-3.5 rounded-lg text-xs font-extrabold transition text-center whitespace-nowrap bg-white text-[#0A2540] shadow-xs';
+        } else {
+          el.className = 'view-tab py-2 px-1 sm:px-3.5 rounded-lg text-xs font-semibold transition text-center whitespace-nowrap text-slate-300 hover:text-white';
+        }
+      });
+    }
+
+    function renderTeamFilterStrip() {
+      const strip = document.getElementById('teamFilterStrip');
+      const hint = document.getElementById('activeFilterHint');
+      hint.classList.toggle('hidden', state.selectedPersonFilter === 'all');
+
+      const allActive = state.selectedPersonFilter === 'all';
+      let html = `
+        <button onclick="setPersonFilter('all')"
+          class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 ${
+            allActive
+              ? 'bg-[#0A2540] dark:bg-teal-600 text-white border-transparent shadow-xs'
+              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300'
+          }">
+          <span>All Team (${state.team.length})</span>
+        </button>
+      `;
+
+      state.team.forEach(member => {
+        const c = getColorObj(member.colorId);
+        const isSelected = state.selectedPersonFilter === member.id;
+        html += `
+          <button onclick="setPersonFilter('${member.id}')"
+            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-2 ${
+              isSelected
+                ? 'ring-2 ring-offset-1 ring-teal-500 dark:ring-offset-slate-950 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-300 dark:border-slate-600 shadow-xs'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 opacity-90 hover:opacity-100'
+            }">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.hex}"></span>
+            <span>${member.name}</span>
+          </button>
+        `;
+      });
+
+      strip.innerHTML = html;
+    }
+
+    function renderPeriodHeader() {
+      const titleEl = document.getElementById('periodTitle');
+      const subEl = document.getElementById('periodSubtitle');
+      const d = state.anchorDate;
+
+      if (state.view === 'day') {
+        titleEl.textContent = formatFullDate(d);
+        const isToday = isSameDay(d, state.todayDate);
+        subEl.textContent = isToday ? 'Today • 24-Hour Organ Perfusion Coverage' : '24-Hour Organ Perfusion Coverage';
+      } else if (state.view === 'week') {
+        const start = startOfWeek(d);
+        const end = addDays(start, 6);
+        const startStr = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const endStr = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        titleEl.textContent = `${startStr} – ${endStr}`;
+        subEl.textContent = '7-Day Rotation Overview';
+      } else if (state.view === 'month') {
+        titleEl.textContent = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        subEl.textContent = state.isManager ? 'Tap any date to assign 1–4 call slots' : 'Tap any date for call details & pager numbers';
+      } else if (state.view === '3month') {
+        const m1 = new Date(d.getFullYear(), d.getMonth(), 1);
+        const m3 = new Date(d.getFullYear(), d.getMonth() + 2, 1);
+        titleEl.textContent = `${m1.toLocaleDateString('en-US', { month: 'short' })} – ${m3.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`;
+        subEl.textContent = '90-Day Rolling Horizon & Call Distribution';
+      }
+    }
+
+    // ---------- VIEW 1: SINGLE DAY VIEW ----------
+    function renderDayView() {
+      const key = toDateKey(state.anchorDate);
+      const entry = state.schedule[key] || { assignments: [], note: '' };
+      const assignments = entry.assignments || [];
+      const count = assignments.length;
+
+      let html = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+          <!-- Top Summary Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-xl bg-[#0A2540] dark:bg-teal-600 text-white text-xs font-extrabold">
+                ${count} ${count === 1 ? 'Perfusionist' : 'Perfusionists'} On Call
+              </span>
+              ${count >= 3 ? `
+                <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                  Multi-Tier Surge Active
+                </span>
+              ` : ''}
+            </div>
+            <button onclick="openDayModal('${key}')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                state.isManager
+                  ? 'bg-teal-600 hover:bg-teal-500 text-white shadow-xs'
+                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
+              }">
+              ${state.isManager ? 'Edit Day Assignments' : 'Day Details'}
+            </button>
+          </div>
+      `;
+
+      // Optional Shift Note Banner
+      if (entry.note) {
+        html += `
+          <div class="bg-teal-500/10 border border-teal-500/20 rounded-2xl px-4 py-3 flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300 block">Coverage Note</span>
+              <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200">${escapeHtml(entry.note)}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // Call Slots List (1 to 4)
+      if (assignments.length === 0) {
+        html += `
+          <div class="text-center py-10 px-4 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800">
+            <p class="text-sm font-bold text-slate-500 dark:text-slate-400">No perfusionists assigned for this date.</p>
+            ${state.isManager ? `
+              <button onclick="openDayModal('${key}')" class="mt-3 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">
+                + Assign On-Call Team
+              </button>
+            ` : ''}
+          </div>
+        `;
+      } else {
+        html += `<div class="space-y-3">`;
+        assignments.forEach((memberId, idx) => {
+          const member = getMember(memberId);
+          if (!member) return;
+          const color = getColorObj(member.colorId);
+          const tier = CALL_TIERS[idx] || CALL_TIERS[3];
+          const isDimmed = state.selectedPersonFilter !== 'all' && state.selectedPersonFilter !== member.id;
+
+          html += `
+            <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 flex items-center justify-between gap-3 transition ${
+              isDimmed ? 'opacity-35' : 'bg-slate-50/70 dark:bg-slate-800/40'
+            }" style="border-left: 6px solid ${color.hex}">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wide ${tier.badgeClass}">
+                    ${tier.label}
+                  </span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">
+                    ${tier.desc}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color.hex}"></span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">
+                    ${escapeHtml(member.name)}
+                  </h3>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(member.role)}</p>
+              </div>
+
+              <!-- Quick Call / Page Action -->
+              <a href="tel:${escapeHtml(member.phone)}" onclick="showToast('Calling ${escapeHtml(member.name)} (${escapeHtml(member.phone)})')"
+                class="shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-teal-500 text-slate-800 dark:text-slate-100 text-xs font-bold shadow-2xs active:scale-95 transition">
+                <svg class="w-4 h-4 text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <span class="hidden sm:inline">${escapeHtml(member.phone)}</span>
+                <span class="sm:hidden">Call</span>
+              </a>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+      return html;
+    }
+
+    // ---------- VIEW 2: SINGLE WEEK VIEW ----------
+    function renderWeekView() {
+      const start = startOfWeek(state.anchorDate);
+      let html = `<div class="space-y-2.5">`;
+
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(start, i);
+        const key = toDateKey(d);
+        const entry = state.schedule[key] || { assignments: [], note: '' };
+        const assignments = entry.assignments || [];
+        const isToday = isSameDay(d, state.todayDate);
+        const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+
+        html += `
+          <div onclick="openDayModal('${key}')"
+            class="cursor-pointer bg-white dark:bg-slate-900 border ${
+              isToday
+                ? 'border-teal-500 ring-2 ring-teal-500/20'
+                : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+            } rounded-2xl p-3.5 sm:p-4 shadow-2xs transition active:scale-[0.995]">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <!-- Day Label -->
+              <div class="flex items-center justify-between sm:justify-start gap-3 sm:w-44 shrink-0">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl flex flex-col items-center justify-center font-extrabold ${
+                    isToday
+                      ? 'bg-teal-600 text-white'
+                      : isWeekend
+                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                        : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300'
+                  }">
+                    <span class="text-[10px] uppercase leading-none">${d.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                    <span class="text-sm leading-tight mt-0.5">${d.getDate()}</span>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <span>${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                      ${isToday ? '<span class="text-[10px] px-1.5 py-0.2 bg-teal-500/15 text-teal-700 dark:text-teal-300 rounded font-bold">TODAY</span>' : ''}
+                    </div>
+                    <span class="text-[11px] text-slate-400 font-medium">${assignments.length} on call</span>
+                  </div>
+                </div>
+
+                <span class="sm:hidden text-[11px] font-bold text-teal-600 dark:text-teal-400">
+                  ${state.isManager ? 'Edit ›' : 'Details ›'}
+                </span>
+              </div>
+
+              <!-- Assigned Perfusionist Pills with Tier Badges -->
+              <div class="flex-1 flex flex-wrap items-center gap-2">
+                ${assignments.length === 0 ? `<span class="text-xs text-slate-400 italic">Unassigned</span>` : ''}
+                ${assignments.map((memberId, idx) => {
+                  const member = getMember(memberId);
+                  if (!member) return '';
+                  const color = getColorObj(member.colorId);
+                  const tier = CALL_TIERS[idx] || CALL_TIERS[3];
+                  const isDimmed = state.selectedPersonFilter !== 'all' && state.selectedPersonFilter !== member.id;
+                  const showTierPrefix = assignments.length >= 2;
+
+                  return `
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition ${color.soft} ${isDimmed ? 'opacity-25' : ''}">
+                      <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${tier.badgeClass}">
+                        ${showTierPrefix ? tier.short : '1st'}
+                      </span>
+                      <span class="w-2 h-2 rounded-full" style="background-color: ${color.hex}"></span>
+                      <span>${escapeHtml(member.name)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            ${entry.note ? `
+              <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                <span class="truncate">${escapeHtml(entry.note)}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      return html;
+    }
+
+    // ---------- VIEW 3: SINGLE MONTH CALENDAR GRID ----------
+    function renderMonthView() {
+      const year = state.anchorDate.getFullYear();
+      const month = state.anchorDate.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startOffset = firstDay.getDay();
+      const totalDays = lastDay.getDate();
+
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      let html = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+          <!-- Weekday Header -->
+          <div class="grid grid-cols-7 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200/80 dark:border-slate-800">
+            ${dayNames.map(dn => `
+              <div class="py-2.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                ${dn}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Calendar Days Grid -->
+          <div class="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800/80">
+      `;
+
+      // Leading empty cells
+      for (let e = 0; e < startOffset; e++) {
+        html += `<div class="min-h-[84px] sm:min-h-[112px] bg-slate-50/40 dark:bg-slate-950/30"></div>`;
+      }
+
+      // Actual dates
+      for (let day = 1; day <= totalDays; day++) {
+        const d = new Date(year, month, day);
+        const key = toDateKey(d);
+        const entry = state.schedule[key] || { assignments: [], note: '' };
+        const assignments = entry.assignments || [];
+        const isToday = isSameDay(d, state.todayDate);
+
+        // Check if filtered person is working this day
+        const hasFilteredPerson = state.selectedPersonFilter === 'all' || assignments.includes(state.selectedPersonFilter);
+
+        html += `
+          <div onclick="openDayModal('${key}')"
+            class="min-h-[84px] sm:min-h-[112px] p-1 sm:p-2 cursor-pointer transition hover:bg-slate-50 dark:hover:bg-slate-800/50 flex flex-col justify-between ${
+              isToday ? 'bg-teal-500/5 dark:bg-teal-500/10' : ''
+            } ${!hasFilteredPerson ? 'opacity-35' : ''}">
+            <!-- Date Number Row -->
+            <div class="flex items-center justify-between mb-1">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold ${
+                isToday
+                  ? 'bg-teal-600 text-white shadow-xs'
+                  : 'text-slate-700 dark:text-slate-300'
+              }">
+                ${day}
+              </span>
+              ${assignments.length >= 3 ? `
+                <span class="hidden sm:inline-block text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                  ${assignments.length} call
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- Color-coded Perfusionist Bars (1 to 4) -->
+            <div class="space-y-1 flex-1">
+              ${assignments.map((memberId, idx) => {
+                const member = getMember(memberId);
+                if (!member) return '';
+                const color = getColorObj(member.colorId);
+                const tier = CALL_TIERS[idx] || CALL_TIERS[3];
+                const firstName = member.name.split(' ')[0];
+                const isHighlighted = state.selectedPersonFilter === member.id;
+
+                return `
+                  <div class="rounded-md px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-white flex items-center justify-between gap-1 truncate shadow-2xs ${
+                    isHighlighted ? 'ring-2 ring-slate-900 dark:ring-white' : ''
+                  }" style="background-color: ${color.hex}">
+                    <span class="truncate">${escapeHtml(firstName)}</span>
+                    <span class="text-[9px] font-extrabold bg-black/25 px-1 rounded shrink-0">
+                      ${tier.short}
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Trailing empty cells to complete final week row
+      const totalCells = startOffset + totalDays;
+      const trailing = (7 - (totalCells % 7)) % 7;
+      for (let t = 0; t < trailing; t++) {
+        html += `<div class="min-h-[84px] sm:min-h-[112px] bg-slate-50/40 dark:bg-slate-950/30"></div>`;
+      }
+
+      html += `</div></div>`;
+      return html;
+    }
+
+    // ---------- VIEW 4: 3-MONTH ROLLING HORIZON VIEW ----------
+    function renderThreeMonthView() {
+      const baseYear = state.anchorDate.getFullYear();
+      const baseMonth = state.anchorDate.getMonth();
+
+      // Calculate 90-day call stats across the 3 visible months
+      const stats = computeThreeMonthStats(baseYear, baseMonth);
+
+      let html = `
+        <!-- 90-Day Call Balance Summary Card -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 mb-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                90-Day Call Distribution (Visible 3 Months)
+              </h3>
+            </div>
+            <span class="text-[11px] font-semibold text-teal-600 dark:text-teal-400">Tap any date to inspect/edit</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            ${state.team.map(member => {
+              const c = getColorObj(member.colorId);
+              const s = stats[member.id] || { total: 0, primary: 0, weekend: 0 };
+              const isSelected = state.selectedPersonFilter === member.id;
+              return `
+                <button onclick="setPersonFilter('${member.id}')"
+                  class="text-left p-2.5 rounded-2xl border transition ${
+                    isSelected
+                      ? 'border-teal-500 bg-teal-500/10 ring-1 ring-teal-500'
+                      : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-slate-300'
+                  }">
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.hex}"></span>
+                    <span class="text-xs font-extrabold truncate text-slate-900 dark:text-white">${escapeHtml(member.name.split(' ')[0])}</span>
+                  </div>
+                  <div class="flex items-baseline justify-between">
+                    <span class="text-lg font-extrabold text-slate-900 dark:text-white">${s.total}</span>
+                    <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">calls</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center justify-between">
+                    <span>1st: <strong class="text-slate-700 dark:text-slate-200">${s.primary}</strong></span>
+                    <span>Wknd: <strong class="text-slate-700 dark:text-slate-200">${s.weekend}</strong></span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- 3-Month Side-by-Side / Responsive Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      `;
+
+      for (let mOffset = 0; mOffset < 3; mOffset++) {
+        const target = new Date(baseYear, baseMonth + mOffset, 1);
+        const y = target.getFullYear();
+        const m = target.getMonth();
+        const firstDay = new Date(y, m, 1);
+        const lastDay = new Date(y, m + 1, 0);
+        const startOffset = firstDay.getDay();
+        const totalDays = lastDay.getDate();
+
+        html += `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-3.5 shadow-sm">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+              <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">
+                ${target.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              </h4>
+              <button onclick="state.anchorDate = new Date(${y}, ${m}, 1); setView('month');"
+                class="text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline">
+                Expand ›
+              </button>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 text-center mb-1">
+              ${['S','M','T','W','T','F','S'].map(l => `
+                <div class="text-[10px] font-extrabold text-slate-400">${l}</div>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-7 gap-1">
+        `;
+
+        for (let e = 0; e < startOffset; e++) {
+          html += `<div class="h-12 rounded-xl"></div>`;
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+          const d = new Date(y, m, day);
+          const key = toDateKey(d);
+          const entry = state.schedule[key] || { assignments: [] };
+          const assignments = entry.assignments || [];
+          const isToday = isSameDay(d, state.todayDate);
+          const matchesFilter = state.selectedPersonFilter === 'all' || assignments.includes(state.selectedPersonFilter);
+
+          html += `
+            <button onclick="openDayModal('${key}')"
+              class="h-12 rounded-xl border p-1 flex flex-col items-center justify-between transition ${
+                isToday
+                  ? 'border-teal-500 bg-teal-500/10'
+                  : 'border-slate-100 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+              } ${!matchesFilter ? 'opacity-25' : ''}">
+              <span class="text-[11px] font-extrabold leading-none ${
+                isToday ? 'text-teal-700 dark:text-teal-300' : 'text-slate-700 dark:text-slate-300'
+              }">${day}</span>
+
+              <!-- Stacked Color Dots for 1 to 4 On-Call Staff -->
+              <div class="flex items-center justify-center gap-0.5 flex-wrap max-w-full">
+                ${assignments.map((memberId, idx) => {
+                  const member = getMember(memberId);
+                  if (!member) return '';
+                  const c = getColorObj(member.colorId);
+                  // Primary (1st) gets a slightly larger dot with ring
+                  return `
+                    <span class="${idx === 0 ? 'w-2.5 h-2.5 ring-1 ring-black/20 dark:ring-white/40' : 'w-2 h-2'} rounded-full inline-block"
+                      style="background-color: ${c.hex}"
+                      title="${CALL_TIERS[idx]?.label || ''}: ${escapeHtml(member.name)}">
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            </button>
+          `;
+        }
+
+        html += `</div></div>`;
+      }
+
+      html += `</div>`;
+      return html;
+    }
+
+    function computeThreeMonthStats(baseYear, baseMonth) {
+      const stats = {};
+      state.team.forEach(m => { stats[m.id] = { total: 0, primary: 0, weekend: 0 }; });
+
+      for (let mOffset = 0; mOffset < 3; mOffset++) {
+        const lastDay = new Date(baseYear, baseMonth + mOffset + 1, 0).getDate();
+        for (let day = 1; day <= lastDay; day++) {
+          const d = new Date(baseYear, baseMonth + mOffset, day);
+          const key = toDateKey(d);
+          const entry = state.schedule[key];
+          if (!entry || !entry.assignments) continue;
+          const isWknd = d.getDay() === 0 || d.getDay() === 6;
+
+          entry.assignments.forEach((memberId, idx) => {
+            if (!stats[memberId]) return;
+            stats[memberId].total += 1;
+            if (idx === 0) stats[memberId].primary += 1;
+            if (isWknd) stats[memberId].weekend += 1;
+          });
+        }
+      }
+      return stats;
+    }
+
+    // ---------- 10. DAY DETAIL & MANAGER EDITOR MODAL ----------
+    function openDayModal(dateKey) {
+      state.editingDateStr = dateKey;
+      const d = parseDateKey(dateKey);
+      const existing = state.schedule[dateKey] || { assignments: [], note: '' };
+
+      state.draftAssignments = [...(existing.assignments || [])];
+      state.draftNote = existing.note || '';
+
+      document.getElementById('dayModalTitle').textContent = formatFullDate(d);
+      document.getElementById('dayModalModeTag').classList.toggle('hidden', !state.isManager);
+
+      renderDayModalContent();
+      openModal('dayModal');
+    }
+
+    function renderDayModalContent() {
+      const body = document.getElementById('dayModalBody');
+      const footer = document.getElementById('dayModalFooter');
+      const key = state.editingDateStr;
+
+      if (!state.isManager) {
+        // ---- READ-ONLY CLINICAL VIEW ----
+        const assignments = state.draftAssignments;
+        let html = '';
+
+        if (state.draftNote) {
+          html += `
+            <div class="bg-teal-500/10 border border-teal-500/20 rounded-2xl p-3 text-xs font-medium text-slate-800 dark:text-slate-200">
+              <strong class="text-teal-700 dark:text-teal-300 uppercase text-[10px] tracking-wider block mb-0.5">Coverage Note</strong>
+              ${escapeHtml(state.draftNote)}
+            </div>
+          `;
+        }
+
+        if (assignments.length === 0) {
+          html += `<p class="text-sm text-slate-500 text-center py-6">No perfusionists scheduled for this date.</p>`;
+        } else {
+          html += `<div class="space-y-2.5">`;
+          assignments.forEach((memberId, idx) => {
+            const member = getMember(memberId);
+            if (!member) return;
+            const c = getColorObj(member.colorId);
+            const tier = CALL_TIERS[idx] || CALL_TIERS[3];
+
+            html += `
+              <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center justify-between gap-2"
+                style="border-left: 5px solid ${c.hex}">
+                <div>
+                  <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${tier.badgeClass} mb-1">
+                    ${tier.label}
+                  </span>
+                  <div class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(member.name)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(member.role)}</div>
+                </div>
+                <a href="tel:${escapeHtml(member.phone)}"
+                  class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-teal-700 dark:text-teal-300 shadow-2xs">
+                  ${escapeHtml(member.phone)}
+                </a>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        body.innerHTML = html;
+        footer.innerHTML = `
+          <button onclick="state.anchorDate = parseDateKey('${key}'); closeModal('dayModal'); setView('day');"
+            class="px-3.5 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
+            Open Full Day View
+          </button>
+          <button onclick="closeModal('dayModal')"
+            class="px-5 py-2 rounded-xl bg-[#0A2540] dark:bg-teal-600 text-white text-xs font-bold">
+            Done
+          </button>
+        `;
+      } else {
+        // ---- MANAGER EDIT VIEW (1 TO 4 SLOTS + PRIORITY REORDERING) ----
+        let html = `
+          <!-- Quick Manager Utility Row -->
+          <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
+            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+              Slots Filled: <strong>${state.draftAssignments.length} / 4</strong>
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="copyPreviousDayToDraft()"
+                class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-teal-500">
+                Copy Prev Day
+              </button>
+              <button type="button" onclick="state.draftAssignments=[]; renderDayModalContent();"
+                class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Assigned Call Tiers (1st to 4th) -->
+          <div class="space-y-2">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+              On-Call Priority Order (1 to 4 People)
+            </label>
+        `;
+
+        if (state.draftAssignments.length === 0) {
+          html += `
+            <div class="p-4 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400">
+              Tap perfusionists below to assign 1st (Primary), 2nd (Secondary), 3rd, and 4th Call.
+            </div>
+          `;
+        } else {
+          state.draftAssignments.forEach((memberId, idx) => {
+            const member = getMember(memberId);
+            if (!member) return;
+            const c = getColorObj(member.colorId);
+            const tier = CALL_TIERS[idx] || CALL_TIERS[3];
+
+            html += `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-1 rounded-lg text-[10px] font-extrabold uppercase shrink-0 ${tier.badgeClass}">
+                    ${tier.label}
+                  </span>
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.hex}"></span>
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                    ${escapeHtml(member.name)}
+                  </span>
+                </div>
+
+                <!-- Priority Reorder & Remove Controls -->
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="moveDraftSlot(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}
+                    title="Promote Priority"
+                    class="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 disabled:opacity-30 text-slate-600 dark:text-slate-300">
+                    ▲
+                  </button>
+                  <button type="button" onclick="moveDraftSlot(${idx}, 1)" ${idx === state.draftAssignments.length - 1 ? 'disabled' : ''}
+                    title="Demote Priority"
+                    class="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 disabled:opacity-30 text-slate-600 dark:text-slate-300">
+                    ▼
+                  </button>
+                  <button type="button" onclick="removeDraftSlot(${idx})"
+                    title="Remove from day"
+                    class="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-xs px-2">
+                    ✕
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        html += `</div>`;
+
+        // Quick-Tap Perfusionist Selector Grid
+        html += `
+          <div>
+            <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
+              Tap Team Member to Add (${state.draftAssignments.length < 4 ? 'Up to 4 max' : 'Max 4 reached'})
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              ${state.team.map(member => {
+                const c = getColorObj(member.colorId);
+                const assignedIdx = state.draftAssignments.indexOf(member.id);
+                const isAssigned = assignedIdx !== -1;
+                const isFull = state.draftAssignments.length >= 4 && !isAssigned;
+
+                return `
+                  <button type="button" onclick="toggleDraftMember('${member.id}')" ${isFull ? 'disabled' : ''}
+                    class="p-2.5 rounded-2xl border text-left transition flex items-center justify-between gap-2 ${
+                      isAssigned
+                        ? 'border-teal-500 bg-teal-500/10 text-slate-900 dark:text-white'
+                        : isFull
+                          ? 'opacity-40 border-slate-200 dark:border-slate-800 cursor-not-allowed'
+                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300'
+                    }">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${c.hex}"></span>
+                      <span class="text-xs font-bold truncate">${escapeHtml(member.name)}</span>
+                    </div>
+                    ${isAssigned ? `
+                      <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-teal-600 text-white shrink-0">
+                        ${CALL_TIERS[assignedIdx]?.short}
+                      </span>
+                    ` : `<span class="text-xs text-slate-400 font-bold">+</span>`}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Optional Shift Note Input -->
+          <div>
+            <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
+              Shift / Transplant Coverage Note (Optional)
+            </label>
+            <input id="draftNoteInput" type="text" value="${escapeHtml(state.draftNote)}"
+              oninput="state.draftNote = this.value"
+              placeholder="e.g., Heart/Lung Transplant & ECMO Standby"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        `;
+
+        body.innerHTML = html;
+        footer.innerHTML = `
+          <button onclick="closeModal('dayModal')"
+            class="px-4 py-2.5 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
+            Cancel
+          </button>
+          <button onclick="saveDayAssignments()"
+            class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shadow-sm">
+            Save Call Schedule
+          </button>
+        `;
+      }
+    }
+
+    function toggleDraftMember(memberId) {
+      const idx = state.draftAssignments.indexOf(memberId);
+      if (idx !== -1) {
+        state.draftAssignments.splice(idx, 1);
+      } else if (state.draftAssignments.length < 4) {
+        state.draftAssignments.push(memberId);
+      }
+      renderDayModalContent();
+    }
+
+    function moveDraftSlot(index, direction) {
+      const target = index + direction;
+      if (target < 0 || target >= state.draftAssignments.length) return;
+      const temp = state.draftAssignments[index];
+      state.draftAssignments[index] = state.draftAssignments[target];
+      state.draftAssignments[target] = temp;
+      renderDayModalContent();
+    }
+
+    function removeDraftSlot(index) {
+      state.draftAssignments.splice(index, 1);
+      renderDayModalContent();
+    }
+
+    function copyPreviousDayToDraft() {
+      const curr = parseDateKey(state.editingDateStr);
+      const prevKey = toDateKey(addDays(curr, -1));
+      const prevEntry = state.schedule[prevKey];
+      if (!prevEntry || !prevEntry.assignments || prevEntry.assignments.length === 0) {
+        showToast('Previous day has no assignments');
+        return;
+      }
+      state.draftAssignments = [...prevEntry.assignments];
+      state.draftNote = prevEntry.note || state.draftNote;
+      renderDayModalContent();
+      showToast('Copied previous day call rotation');
+    }
+
+    function saveDayAssignments() {
+      const key = state.editingDateStr;
+      state.schedule[key] = {
+        assignments: [...state.draftAssignments],
+        note: state.draftNote.trim()
+      };
+      saveState();
+      closeModal('dayModal');
+      renderAll();
+      showToast('On-Call Schedule Updated');
+    }
+
+    // ---------- 11. TEAM ROSTER MANAGEMENT ----------
+    function openRosterModal() {
+      resetMemberForm();
+      renderColorPicker();
+      renderRosterList();
+      openModal('rosterModal');
+    }
+
+    function renderColorPicker() {
+      const picker = document.getElementById('colorPalettePicker');
+      picker.innerHTML = COLOR_PALETTE.map(c => `
+        <button type="button" onclick="state.selectedColorId='${c.id}'; renderColorPicker();"
+          title="${c.name}"
+          class="w-6 h-6 rounded-full transition transform ${
+            state.selectedColorId === c.id ? 'scale-115 ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-900' : 'opacity-75 hover:opacity-100'
+          }"
+          style="background-color: ${c.hex}">
+        </button>
+      `).join('');
+    }
+
+    function renderRosterList() {
+      const container = document.getElementById('rosterListContainer');
+      container.innerHTML = state.team.map(member => {
+        const c = getColorObj(member.colorId);
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-4 h-4 rounded-full shrink-0" style="background-color: ${c.hex}"></span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(member.name)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(member.role)} • ${escapeHtml(member.phone)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="editTeamMember('${member.id}')"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                Edit
+              </button>
+              <button type="button" onclick="deleteTeamMember('${member.id}')"
+                class="px-2 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-bold">
+                Remove
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function editTeamMember(id) {
+      const member = getMember(id);
+      if (!member) return;
+      document.getElementById('editMemberId').value = member.id;
+      document.getElementById('memberNameInput').value = member.name;
+      document.getElementById('memberRoleInput').value = member.role;
+      document.getElementById('memberPhoneInput').value = member.phone;
+      state.selectedColorId = member.colorId;
+      document.getElementById('rosterFormTitle').textContent = 'Edit Perfusionist';
+      document.getElementById('cancelEditMemberBtn').classList.remove('hidden');
+      renderColorPicker();
+    }
+
+    function resetMemberForm() {
+      document.getElementById('editMemberId').value = '';
+      document.getElementById('memberNameInput').value = '';
+      document.getElementById('memberRoleInput').value = 'Organ Perfusionist, CCP';
+      document.getElementById('memberPhoneInput').value = '404-555-0100';
+      document.getElementById('rosterFormTitle').textContent = 'Add New Perfusionist';
+      document.getElementById('cancelEditMemberBtn').classList.add('hidden');
+      // Pick first unused color if available
+      const usedColors = new Set(state.team.map(m => m.colorId));
+      const free = COLOR_PALETTE.find(c => !usedColors.has(c.id));
+      state.selectedColorId = free ? free.id : COLOR_PALETTE[0].id;
+      renderColorPicker();
+    }
+
+    function saveTeamMember() {
+      const id = document.getElementById('editMemberId').value;
+      const name = document.getElementById('memberNameInput').value.trim();
+      const role = document.getElementById('memberRoleInput').value.trim() || 'Organ Perfusionist, CCP';
+      const phone = document.getElementById('memberPhoneInput').value.trim() || '404-555-0100';
+
+      if (!name) {
+        showToast('Please enter a name');
+        return;
+      }
+
+      if (id) {
+        const existing = getMember(id);
+        if (existing) {
+          existing.name = name;
+          existing.role = role;
+          existing.phone = phone;
+          existing.colorId = state.selectedColorId;
+        }
+        showToast('Team member updated');
+      } else {
+        const newId = 'p_' + Date.now();
+        state.team.push({
+          id: newId,
+          name,
+          role,
+          phone,
+          colorId: state.selectedColorId
+        });
+        showToast('Perfusionist added to roster');
+      }
+
+      saveState();
+      resetMemberForm();
+      renderRosterList();
+      renderAll();
+    }
+
+    function deleteTeamMember(id) {
+      if (state.team.length <= 1) {
+        showToast('At least 1 team member is required');
+        return;
+      }
+      state.team = state.team.filter(m => m.id !== id);
+      // Clean up assignments referencing removed member
+      Object.keys(state.schedule).forEach(dateKey => {
+        state.schedule[dateKey].assignments = (state.schedule[dateKey].assignments || []).filter(pid => pid !== id);
+      });
+      if (state.selectedPersonFilter === id) {
+        state.selectedPersonFilter = 'all';
+      }
+      saveState();
+      renderRosterList();
+      renderAll();
+      showToast('Member removed from roster');
+    }
+
+    // ---------- 12. SHARE, EXPORT & BACKUP ----------
+    function openExportModal() {
+      const start = startOfWeek(state.anchorDate);
+      const lines = [
+        'PIEDMONT HOSPITAL — ORGAN PERFUSION ON-CALL',
+        `Week of ${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
+        '----------------------------------------'
+      ];
+
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(start, i);
+        const key = toDateKey(d);
+        const entry = state.schedule[key] || { assignments: [] };
+        const dayHeader = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const people = (entry.assignments || []).map((pid, idx) => {
+          const m = getMember(pid);
+          const tier = CALL_TIERS[idx]?.short || `${idx + 1}`;
+          return m ? `${tier}: ${m.name}` : '';
+        }).filter(Boolean);
+
+        lines.push(`${dayHeader}: ${people.length ? people.join(' | ') : 'Unassigned'}`);
+      }
+
+      document.getElementById('shareSummaryTextarea').value = lines.join('\n');
+      document.getElementById('backupManagerControls').classList.toggle('hidden', !state.isManager);
+      openModal('exportModal');
+    }
+
+    function copySummaryText() {
+      const textarea = document.getElementById('shareSummaryTextarea');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast('Copied 7-day call summary to clipboard');
+    }
+
+    function exportCSV() {
+      const rows = [['Date', 'Day', 'Primary (1st)', 'Secondary (2nd)', '3rd Call', '4th Call', 'Notes']];
+      const sortedKeys = Object.keys(state.schedule).sort();
+
+      sortedKeys.forEach(key => {
+        const d = parseDateKey(key);
+        const entry = state.schedule[key];
+        const a = entry.assignments || [];
+        const names = [0, 1, 2, 3].map(idx => {
+          const m = getMember(a[idx]);
+          return m ? `"${m.name.replace(/"/g, '""')}"` : '""';
+        });
+        const note = `"${(entry.note || '').replace(/"/g, '""')}"`;
+        rows.push([key, d.toLocaleDateString('en-US', { weekday: 'short' }), ...names, note]);
+      });
+
+      const csvContent = rows.map(r => r.join(',')).join('\n');
+      downloadFile(csvContent, 'piedmont_perfusion_oncall.csv', 'text/csv;charset=utf-8;');
+      showToast('CSV downloaded');
+    }
+
+    function exportJSON() {
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        hospital: 'Piedmont Hospital - Organ Perfusion',
+        team: state.team,
+        schedule: state.schedule
+      }, null, 2);
+      downloadFile(payload, 'piedmont_perfusion_backup.json', 'application/json');
+      showToast('JSON backup exported');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.team) && typeof parsed.schedule === 'object') {
+            state.team = parsed.team;
+            state.schedule = parsed.schedule;
+            saveState();
+            renderAll();
+            closeModal('exportModal');
+            showToast('Schedule backup restored!');
+          } else {
+            showToast('Invalid backup file format');
+          }
+        } catch (err) {
+          showToast('Error reading JSON file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      const defaults = buildDefaultData();
+      state.team = defaults.team;
+      state.schedule = defaults.schedule;
+      state.selectedPersonFilter = 'all';
+      saveState();
+      renderAll();
+      closeModal('exportModal');
+      showToast('Demo schedule reset to defaults');
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ---------- 13. MODAL & SECURITY HELPERS ----------
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Close modals when clicking backdrop
+    ['pinModal', 'dayModal', 'rosterModal', 'exportModal', 'syncModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // ---------- 14. INITIALIZE APP ON LOAD ----------
+    window.onload = function() {
+      initTheme();
+      loadState();
+      loadGasConfig();
+      updateManagerUI();
+      renderAll();
+      if (state.gasUrl) {
+        pullScheduleFromGoogleSheet(false);
+      }
+    };
+  </script>
+</body>
+</html>
