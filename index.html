@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0A2540" />
-  <title>Piedmont Organ | On-Call Schedule</title>
+  <title>Piedmont Perfusion | On-Call Schedule</title>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -384,7 +384,7 @@
     <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl animate-slide-up">
       <div class="px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Organ Team Roster</h3>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Perfusion Team Roster</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">Assign unique colors, roles & pager numbers</p>
         </div>
         <button onclick="closeModal('rosterModal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
@@ -400,7 +400,7 @@
         <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <span id="rosterFormTitle" class="text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-              Add New Person
+              Add New Perfusionist
             </span>
             <button id="cancelEditMemberBtn" onclick="resetMemberForm()" class="hidden text-xs text-slate-500 hover:underline">
               Cancel Edit
@@ -580,7 +580,7 @@
             </button>
           </div>
           <ol class="text-xs text-slate-600 dark:text-slate-400 space-y-1 list-decimal list-inside leading-relaxed">
-            <li>Create a new <strong>Google Sheet</strong> (e.g., <em>Piedmont Organ Schedule</em>).</li>
+            <li>Create a new <strong>Google Sheet</strong> (e.g., <em>Piedmont Perfusion Schedule</em>).</li>
             <li>Click <strong>Extensions → Apps Script</strong>, delete existing code, and paste the copied <code class="font-mono text-teal-600 dark:text-teal-400">Code.gs</code>.</li>
             <li>Click <strong>Deploy → New deployment → Web app</strong>. Set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>.</li>
             <li>Copy the <strong>Web app URL</strong>, paste it above, and click <strong>Push Local Data to Sheet</strong>.</li>
@@ -753,15 +753,12 @@ function doPost(e) {
     // ---------- 4. SEED DATA (3 FULL MONTHS STARTING DEC 2026) ----------
     function buildDefaultData() {
       const defaultTeam = [
-        { id: 'p1', name: 'Gladys L',          role: 'Organ Perfusionist, CCP',       phone: '732-533-9218', colorId: 'teal' },
-        { id: 'p2', name: 'Aaron',             role: 'Organ Perfusionist, CCP',       phone: '404-555-0188', colorId: 'indigo' },
-        { id: 'p3', name: 'Stacey',            role: 'Organ Perfusionist, CCP',       phone: '404-555-0163', colorId: 'rose' },
-        { id: 'p4', name: 'Erin',              role: 'Organ Perfusionist', CCP',      phone: '404-555-0195', colorId: 'amber' },
-        { id: 'p5', name: 'Rosa',              role: 'Organ Perfusionist, CCP',       phone: '404-555-0129', colorId: 'emerald' },
-        { id: 'p6', name: 'Jessica',           role: 'Organ Perfusionist, CCP',       phone: '404-555-0130', colorId: 'emerald' },
-        { id: 'p7', name: 'Kymm',              role: 'Organ Perfusionist, CCP',       phone: '404-555-0131', colorId: 'emerald' },
-        { id: 'p8', name: 'Ella',              role: 'Organ Perfusionist, CCP',       phone: '404-555-0132', colorId: 'emerald' },
-        { id: 'p9', name: 'Zoe',               role: 'Organ Perfusionist, CCP',       phone: '404-555-0134', colorId: 'purple' }
+        { id: 'p1', name: 'Gladys Leonardo',   role: 'Lead Organ Perfusionist, CCP', phone: '404-555-0141', colorId: 'teal' },
+        { id: 'p2', name: 'Marcus Vance',      role: 'Senior Perfusionist, CCP',      phone: '404-555-0188', colorId: 'indigo' },
+        { id: 'p3', name: 'Elena Rostova',     role: 'Cardiac & Transplant CCP',      phone: '404-555-0163', colorId: 'rose' },
+        { id: 'p4', name: 'Devon Brooks',      role: 'ECMO & Perfusion Specialist',   phone: '404-555-0195', colorId: 'amber' },
+        { id: 'p5', name: 'Priya Nair',        role: 'Organ Perfusionist, CCP',       phone: '404-555-0129', colorId: 'emerald' },
+        { id: 'p6', name: 'Hannah Gallagher',  role: 'Perfusionist, CCP',             phone: '404-555-0174', colorId: 'purple' }
       ];
 
       const schedule = {};
