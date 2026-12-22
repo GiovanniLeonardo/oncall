@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0A2540" />
-  <title>Piedmont PORT Team | On-Call Schedule</title>
+  <title>Piedmont PORT TEAM | On-Call Schedule</title>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -96,7 +96,7 @@
               <span class="inline-block w-1.5 h-1.5 rounded-full bg-teal-400"></span>
             </div>
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate leading-tight">
-              PORT Team On-Call
+              PORT TEAM On-Call
             </h1>
           </div>
         </div>
@@ -614,6 +614,8 @@
     const STORAGE_KEY = 'piedmont_perfusion_schedule_v1';
     const GAS_URL_STORAGE_KEY = 'piedmont_perfusion_gas_url_v1';
     const MANAGER_PIN = '1234';
+    // Paste your Google Apps Script Web App URL below so EVERY phone & computer connects automatically in real time:
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxV1i7Gl3wYqxP4Hi7d39TFNiCloe7CUKQLu1F4pqpiJApKSWSDV5CZCgptRShpKcE/exec';
 
     const COLOR_PALETTE = [
       { id: 'sky',        name: 'Sky Blue',       hex: '#B6D7F8', soft: 'bg-[#B6D7F8]/35 text-slate-900 dark:text-slate-100 border-[#B6D7F8]' },
@@ -873,11 +875,14 @@ function doPost(e) {
 
     // ---------- 5B. GOOGLE SHEETS CLOUD SYNC ENGINE ----------
     function loadGasConfig() {
-      // Allow sharing the connected sheet URL via query param (?sheet=...) for 1-tap team onboarding
+      // Allow sharing the connected sheet URL via query param (?sheet=...) or built-in DEFAULT_GAS_URL
       const params = new URLSearchParams(window.location.search);
       const paramUrl = params.get('sheet');
       if (paramUrl && paramUrl.startsWith('https://script.google.com/')) {
         state.gasUrl = paramUrl.trim();
+        localStorage.setItem(GAS_URL_STORAGE_KEY, state.gasUrl);
+      } else if (DEFAULT_GAS_URL && DEFAULT_GAS_URL.startsWith('https://script.google.com/')) {
+        state.gasUrl = DEFAULT_GAS_URL.trim();
         localStorage.setItem(GAS_URL_STORAGE_KEY, state.gasUrl);
       } else {
         state.gasUrl = localStorage.getItem(GAS_URL_STORAGE_KEY) || '';
@@ -2312,7 +2317,7 @@ function doPost(e) {
     function openExportModal() {
       const start = startOfWeek(state.anchorDate);
       const lines = [
-        'PIEDMONT HOSPITAL — ORGAN TEAM ON-CALL',
+        'PIEDMONT HOSPITAL — PORT TEAM ON-CALL',
         `Week of ${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
         '----------------------------------------'
       ];
@@ -2478,6 +2483,13 @@ function doPost(e) {
           pullScheduleFromGoogleSheet(false);
         }
       });
+
+      // Automatic real-time background polling every 30 seconds (only when tab is visible)
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && state.gasUrl && !state.editingDateStr) {
+          pullScheduleFromGoogleSheet(false);
+        }
+      }, 30000);
     };
   </script>
 </body>
