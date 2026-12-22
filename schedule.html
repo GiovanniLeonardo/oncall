@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" class="light">
 <head>
@@ -784,16 +783,16 @@ function doPost(e) {
     // ---------- 4. SEED DATA (3 FULL MONTHS STARTING DEC 2026) ----------
     function buildDefaultData() {
       const defaultTeam = [
-        { id: 'p1',  name: 'Aaron',   role: 'Organ Procurement, Specialist',             phone: '404-555-0101', colorId: 'sky' },
-        { id: 'p2',  name: 'Ella',    role: 'Organ Procurement, Specialist',             phone: '404-555-0102', colorId: 'lilac' },
-        { id: 'p3',  name: 'Erin',    role: 'Organ Procurement, Specialist',             phone: '404-555-0103', colorId: 'softgreen' },
-        { id: 'p4',  name: 'Gladys',  role: 'Organ Procurement, Specialist',             phone: '404-555-0104', colorId: 'sage' },
-        { id: 'p5',  name: 'Jessica', role: 'Organ Procurement, Specialist',             phone: '404-555-0105', colorId: 'mint' },
-        { id: 'p6',  name: 'Kymm',    role: 'Organ Procurement, Manager',                phone: '404-555-0106', colorId: 'coral' },
-        { id: 'p7',  name: 'Lorenzo', role: 'Organ Procurement, Specialist',             phone: '404-555-0107', colorId: 'lavender' },
-        { id: 'p8',  name: 'Missy',   role: 'Organ Procurement, Specialist',             phone: '404-555-0108', colorId: 'softrose' },
-        { id: 'p9',  name: 'Rosa',    role: 'Organ Procurement, Specialist',             phone: '404-555-0109', colorId: 'peach' },
-        { id: 'p10', name: 'Stacy',   role: 'Organ Procurement, Specialist',             phone: '404-555-0110', colorId: 'paleyellow' }
+        { id: 'p1',  name: 'Aaron',   role: 'Organ Perfusionist, CCP',             phone: '404-555-0101', colorId: 'sky' },
+        { id: 'p2',  name: 'Ella',    role: 'Organ Perfusionist, CCP',             phone: '404-555-0102', colorId: 'lilac' },
+        { id: 'p3',  name: 'Erin',    role: 'Organ Perfusionist, CCP',             phone: '404-555-0103', colorId: 'softgreen' },
+        { id: 'p4',  name: 'Gladys',  role: 'Organ Perfusionist (Orientation)',    phone: '404-555-0104', colorId: 'sage' },
+        { id: 'p5',  name: 'Jessica', role: 'Organ Perfusionist, CCP',             phone: '404-555-0105', colorId: 'mint' },
+        { id: 'p6',  name: 'Kymm',    role: 'Organ Perfusionist, CCP',             phone: '404-555-0106', colorId: 'coral' },
+        { id: 'p7',  name: 'Lorenzo', role: 'Organ Perfusionist, CCP',             phone: '404-555-0107', colorId: 'lavender' },
+        { id: 'p8',  name: 'Missy',   role: 'Organ Perfusionist, CCP',             phone: '404-555-0108', colorId: 'softrose' },
+        { id: 'p9',  name: 'Rosa',    role: 'Organ Perfusionist, CCP',             phone: '404-555-0109', colorId: 'peach' },
+        { id: 'p10', name: 'Stacy',   role: 'Organ Perfusionist, CCP',             phone: '404-555-0110', colorId: 'paleyellow' }
       ];
 
       const schedule = {};
@@ -2231,7 +2230,7 @@ function doPost(e) {
     function resetMemberForm() {
       document.getElementById('editMemberId').value = '';
       document.getElementById('memberNameInput').value = '';
-      document.getElementById('memberRoleInput').value = 'Procurement, Specialist';
+      document.getElementById('memberRoleInput').value = 'Organ Perfusionist, CCP';
       document.getElementById('memberPhoneInput').value = '404-555-0100';
       document.getElementById('rosterFormTitle').textContent = 'Add New Perfusionist';
       document.getElementById('cancelEditMemberBtn').classList.add('hidden');
@@ -2245,7 +2244,7 @@ function doPost(e) {
     function saveTeamMember() {
       const id = document.getElementById('editMemberId').value;
       const name = document.getElementById('memberNameInput').value.trim();
-      const role = document.getElementById('memberRoleInput').value.trim() || 'Procurement, Specialist';
+      const role = document.getElementById('memberRoleInput').value.trim() || 'Organ Perfusionist, CCP';
       const phone = document.getElementById('memberPhoneInput').value.trim() || '404-555-0100';
 
       if (!name) {
@@ -2377,7 +2376,7 @@ function doPost(e) {
     function exportJSON() {
       const payload = JSON.stringify({
         exportedAt: new Date().toISOString(),
-        hospital: 'Piedmont Hospital - PORT TEAM',
+        hospital: 'Piedmont Hospital - Organ Perfusion',
         team: state.team,
         schedule: state.schedule
       }, null, 2);
