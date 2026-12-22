@@ -556,10 +556,26 @@
             class="py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shadow-sm transition">
             Save & Pull From Sheet
           </button>
-         <!-- <button onclick="pushScheduleToGoogleSheet(true)"
+        <!--  <button onclick="pushScheduleToGoogleSheet(true)"
             class="py-2.5 px-3 rounded-xl bg-[#0A2540] hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-extrabold shadow-sm transition">
             Push Local Data to Sheet
           </button> -->
+        </div>
+
+        <!-- One-Tap Shareable Team Link (Production Onboarding) -->
+        <div id="shareTeamLinkRow" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+              Shareable Team Link (All Devices)
+            </span>
+            <button onclick="copyShareableTeamLink()"
+              class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-bold transition">
+              Copy Team Link
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Send this link to the team—anyone who opens it on iPhone, Android, or Desktop automatically connects to this live Google Sheet.
+          </p>
         </div>
 
         <div id="disconnectGasRow" class="hidden pt-1 flex justify-end">
@@ -923,6 +939,10 @@ function doPost(e) {
       if (!state.gasUrl) return;
       updateSyncStatusUI('syncing');
 
+      // Append cache-busting timestamp so mobile Safari / Chrome / desktop never serve stale responses
+      const sep = state.gasUrl.includes('?') ? '&' : '?';
+      const freshUrl = `${state.gasUrl}${sep}_t=${Date.now()}`;
+
       // Helper to apply fetched payload
       const handleFetchedData = async (data) => {
         if (data && !data.empty && Array.isArray(data.team) && typeof data.schedule === 'object') {
@@ -943,13 +963,13 @@ function doPost(e) {
       };
 
       try {
-        const res = await fetch(state.gasUrl, { method: 'GET' });
+        const res = await fetch(freshUrl, { method: 'GET', cache: 'no-store' });
         const data = await res.json();
         await handleFetchedData(data);
       } catch (err) {
         // Fallback to JSONP script tag (bypasses strict iframe/CORS redirect blocks)
         try {
-          const data = await fetchViaJsonp(state.gasUrl);
+          const data = await fetchViaJsonp(freshUrl);
           await handleFetchedData(data);
         } catch (jsonpErr) {
           console.warn('Google Sheet pull failed:', jsonpErr);
@@ -1042,6 +1062,7 @@ function doPost(e) {
       const label = document.getElementById('syncModalStatusLabel');
       const timeEl = document.getElementById('syncLastTime');
       const disconnectRow = document.getElementById('disconnectGasRow');
+      const shareRow = document.getElementById('shareTeamLinkRow');
       if (!label) return;
 
       if (state.gasUrl) {
@@ -1049,12 +1070,31 @@ function doPost(e) {
         label.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
         timeEl.textContent = state.lastSyncedAt ? `Last sync: ${state.lastSyncedAt}` : '';
         disconnectRow.classList.remove('hidden');
+        if (shareRow) shareRow.classList.remove('hidden');
       } else {
         label.textContent = 'Not connected (Saving to this device only)';
         label.className = 'text-xs font-bold text-slate-800 dark:text-slate-100';
         timeEl.textContent = '';
         disconnectRow.classList.add('hidden');
+        if (shareRow) shareRow.classList.add('hidden');
       }
+    }
+
+    function copyShareableTeamLink() {
+      if (!state.gasUrl) {
+        showToast('Connect a Google Sheet first');
+        return;
+      }
+      const baseUrl = window.location.href.split('?')[0];
+      const shareUrl = `${baseUrl}?sheet=${encodeURIComponent(state.gasUrl)}`;
+      const temp = document.createElement('textarea');
+      temp.value = shareUrl;
+      document.body.appendChild(temp);
+      temp.select();
+      temp.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Copied Shareable Team Link');
     }
 
     async function saveGasUrlAndPull() {
@@ -2475,6 +2515,18 @@ function doPost(e) {
       if (state.gasUrl) {
         pullScheduleFromGoogleSheet(false);
       }
+
+      // Auto-refresh from Google Sheets whenever user switches back to tab / wakes phone
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.gasUrl) {
+          pullScheduleFromGoogleSheet(false);
+        }
+      });
+      window.addEventListener('focus', () => {
+        if (state.gasUrl) {
+          pullScheduleFromGoogleSheet(false);
+        }
+      });
     };
   </script>
 </body>
