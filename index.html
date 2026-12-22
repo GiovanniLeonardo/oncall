@@ -107,7 +107,7 @@
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2">
-            <h2 class="text-base font-extrabold text-slate-900 dark:text-white truncate">OPC Inventory Live</h2>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white truncate">Inventory Live</h2>
             <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-teal-500/15 text-teal-700 dark:text-teal-300">Live</span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
@@ -134,7 +134,7 @@
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2">
-            <h2 class="text-base font-extrabold text-slate-900 dark:text-white truncate">Organ Team On-Call</h2>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white truncate">PORT Team On-Call</h2>
             <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Schedule</span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
@@ -242,14 +242,14 @@
     const APPS = {
       inventory: {
         id: 'inventory',
-        title: 'OPC Inventory Live',
+        title: 'Inventory Live',
         switchLabel: 'On-Call',
         otherId: 'schedule',
         url: './inventory.html'
       },
       schedule: {
         id: 'schedule',
-        title: 'Organ Team On-Call',
+        title: 'PORT Team On-Call',
         switchLabel: 'Inventory',
         otherId: 'inventory',
         url: './schedule.html'
@@ -590,7 +590,7 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-widest text-teal-300">Piedmont Hospital</p>
-                <h2 class="text-lg font-extrabold leading-tight">Organ Team On-Call</h2>
+                <h2 class="text-lg font-extrabold leading-tight">PORT Team On-Call</h2>
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="toggleManagerDemo()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border ${schedState.isManager ? 'bg-teal-500 border-teal-400 text-white' : 'bg-white/10 border-white/20 text-slate-100'}">
