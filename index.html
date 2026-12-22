@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0A2540" />
-  <title>Piedmont Perfusion | On-Call Schedule</title>
+  <title>Piedmont PORT Team | On-Call Schedule</title>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -552,11 +552,11 @@
 
         <!-- Sync Action Buttons -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <!--  <button onclick="saveGasUrlAndPull()"
+          <button onclick="saveGasUrlAndPull()"
             class="py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shadow-sm transition">
             Save & Pull From Sheet
-          </button> -->
-        <button onclick="pushScheduleToGoogleSheet(true)"
+          </button>
+          <button onclick="pushScheduleToGoogleSheet(true)"
             class="py-2.5 px-3 rounded-xl bg-[#0A2540] hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-extrabold shadow-sm transition">
             Push Local Data to Sheet
           </button>
@@ -1014,16 +1014,22 @@ function doPost(e) {
       const inputEl = document.getElementById('gasUrlInput');
       if (notify && inputEl) {
         const typedUrl = inputEl.value.trim();
-        if (!typedUrl || !typedUrl.startsWith('https://')) {
+        if (typedUrl && typedUrl.startsWith('https://')) {
+          state.gasUrl = typedUrl;
+          localStorage.setItem(GAS_URL_STORAGE_KEY, typedUrl);
+        } else if (!state.gasUrl) {
           showToast('Please paste a valid https:// Apps Script URL');
           return;
         }
-        state.gasUrl = typedUrl;
-        localStorage.setItem(GAS_URL_STORAGE_KEY, typedUrl);
       }
 
-      if (!state.gasUrl) return;
+      if (!state.gasUrl) {
+        if (notify) showToast('No Google Sheet URL configured');
+        return;
+      }
+
       updateSyncStatusUI('syncing');
+      if (notify) showToast('Pushing to Google Sheet...');
       try {
         await fetch(state.gasUrl, {
           method: 'POST',
@@ -2168,65 +2174,10 @@ function doPost(e) {
       saveState();
       closeModal('dayModal');
       renderAll();
-      showToast('On-Call Schedule Updated');
-    }
-
-    // ---------- 11. TEAM ROSTER MANAGEMENT ----------
-    function openRosterModal() {
-      resetMemberForm();
-      renderColorPicker();
-      renderRosterList();
-      openModal('rosterModal');
-    }
-
-    function getTakenColorsMap(excludeMemberId = '') {
-      const taken = {};
-      state.team.forEach(m => {
-        if (m.id !== excludeMemberId) {
-          taken[m.colorId] = m.name;
-        }
-      });
-      return taken;
-    }
-
-    function renderColorPicker() {
-      const picker = document.getElementById('colorPalettePicker');
-      const labelEl = document.getElementById('selectedColorName');
-      const editingId = document.getElementById('editMemberId').value;
-      const takenMap = getTakenColorsMap(editingId);
-
-      // Ensure selectedColorId isn't pointing to a color already used by someone else
-      if (takenMap[state.selectedColorId]) {
-        const free = COLOR_PALETTE.find(c => !takenMap[c.id]);
-        if (free) state.selectedColorId = free.id;
-      }
-
-      picker.innerHTML = COLOR_PALETTE.map(c => {
-        const ownerName = takenMap[c.id];
-        const isTaken = Boolean(ownerName);
-        const isSelected = state.selectedColorId === c.id;
-
-        return `
-          <button type="button"
-            onclick="${isTaken ? `showToast('Already assigned to ${escapeHtml(ownerName)}')` : `state.selectedColorId='${c.id}'; renderColorPicker();`}"
-            title="${isTaken ? `${c.name} (Used by ${ownerName})` : c.name}"
-            class="relative w-6 h-6 rounded-full transition transform flex items-center justify-center ${
-              isSelected
-                ? 'scale-115 ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-900'
-                : isTaken
-                  ? 'opacity-30 cursor-not-allowed'
-                  : 'opacity-85 hover:opacity-100 hover:scale-105'
-            }"
-            style="background-color: ${c.hex}">
-            ${isTaken ? '<span class="text-[9px] font-black text-white leading-none">✕</span>' : ''}
-          </button>
-        `;
-      }).join('');
-
-      if (labelEl) {
-        const activeColor = getColorObj(state.selectedColorId);
-        const remaining = COLOR_PALETTE.length - Object.keys(takenMap).length;
-        labelEl.textContent = `Selected: ${activeColor.name} (${remaining} of ${COLOR_PALETTE.length} unique colors available)`;
+      if (state.gasUrl) {
+        showToast('Saved & syncing to Google Sheet...');
+      } else {
+        showToast('On-Call Schedule Updated');
       }
     }
 
@@ -2361,7 +2312,7 @@ function doPost(e) {
     function openExportModal() {
       const start = startOfWeek(state.anchorDate);
       const lines = [
-        'PIEDMONT HOSPITAL — PORT Team ON-CALL',
+        'PIEDMONT HOSPITAL — ORGAN TEAM ON-CALL',
         `Week of ${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
         '----------------------------------------'
       ];
