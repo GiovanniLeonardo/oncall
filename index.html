@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A2540" />
+  <title>Piedmont Healthcare | Organ Team Hub</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            piedmont: {
+              navy: '#0A2540',
+              teal: '#0D9488',
+              tealLight: '#14B8A6'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+    .status-pulse { animation: pulseDot 2s infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ==================== 1. MAIN HUB LAUNCHER VIEW ==================== -->
+  <div id="hubView" class="flex-1 flex flex-col pb-24">
+    <!-- Branded Top Header -->
+    <header class="bg-[#0A2540] text-white shadow-md">
+      <div class="max-w-md mx-auto px-5 pt-5 pb-6">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#14B8A6] to-[#0D9488] flex items-center justify-center shadow-lg">
+              <!-- Pulse Heart SVG Logo -->
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#14B8A6]">Piedmont Healthcare</p>
+              <h1 class="text-lg font-extrabold tracking-tight leading-tight">Organ Team Hub</h1>
+            </div>
+          </div>
+
+          <!-- Dark / Light Theme Toggle -->
+          <button onclick="toggleTheme()" aria-label="Toggle theme"
+            class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-slate-200">
+            <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+            <svg id="moonIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Welcome & Live Status Pill -->
+        <div class="flex items-center justify-between gap-2 bg-white/10 border border-white/10 rounded-2xl px-4 py-3">
+          <div>
+            <p class="text-[11px] font-semibold text-slate-300">Welcome back</p>
+            <p id="todayDateLabel" class="text-xs font-extrabold text-white mt-0.5">Loading date...</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-pulse"></span>
+            Systems Ready
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main App Cards Grid -->
+    <main class="max-w-md w-full mx-auto px-5 -mt-3 space-y-4">
+      <p class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 pt-4 px-1">
+        Select an Application
+      </p>
+
+      <!-- Card 1: OPC Inventory Live -->
+      <button onclick="openApp('inventory')"
+        class="w-full text-left bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-teal-500/60 dark:hover:border-teal-500/60 rounded-3xl p-5 shadow-sm hover:shadow-md active:scale-[0.99] transition flex items-center gap-4 group">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0A2540] to-slate-800 text-teal-300 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white truncate">OPC Inventory Live</h2>
+            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-teal-500/15 text-teal-700 dark:text-teal-300">Live</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+            Track restocks, usage, and live supply levels synced with Google Sheets.
+          </p>
+        </div>
+        <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+      </button>
+
+      <!-- Card 2: Organ Perfusion On-Call -->
+      <button onclick="openApp('schedule')"
+        class="w-full text-left bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-teal-500/60 dark:hover:border-teal-500/60 rounded-3xl p-5 shadow-sm hover:shadow-md active:scale-[0.99] transition flex items-center gap-4 group">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0D9488] to-[#14B8A6] text-white flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white truncate">Organ Team On-Call</h2>
+            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Schedule</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+            Day, Week, Month & 3-Month call rotations with team contact details.
+          </p>
+        </div>
+        <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+      </button>
+
+      <!-- Footer Info -->
+      <div class="pt-4 text-center">
+        <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+          Piedmont Healthcare • Organ Team Services
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 2. HOSTED APP VIEW ==================== -->
+  <div id="appHostView" class="hidden flex-col flex-1 h-screen overflow-hidden">
+    <!-- Compact Top Bar -->
+    <header class="bg-[#0A2540] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md shrink-0 z-20">
+      <button onclick="showHub()"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Hub</span>
+      </button>
+
+      <h2 id="activeAppTitle" class="text-sm font-extrabold truncate text-center flex-1">App</h2>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="switchToOtherApp()"
+          class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-bold active:scale-95 transition">
+          <span id="quickSwitchLabel">Switch</span>
+        </button>
+        <button onclick="reloadActiveApp()" aria-label="Reload app"
+          class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Full-Height App Container -->
+    <div class="app-frame-wrapper relative w-full bg-slate-100 dark:bg-slate-900 flex-1 overflow-hidden">
+      <!-- Embedded Working App Container (Default: works everywhere with zero dark screen) -->
+      <div id="embeddedAppContainer" class="w-full h-full overflow-y-auto bg-slate-50 dark:bg-slate-950"></div>
+
+      <!-- External File Mode Iframe (Only used when toggled to External File Mode for GitHub Pages) -->
+      <iframe
+        id="appIframe"
+        title="Hosted Organ Team App"
+        class="hidden w-full h-full border-0 bg-slate-50 dark:bg-slate-900"
+        allow="clipboard-read; clipboard-write"
+      ></iframe>
+
+      <!-- Subtle Loading Overlay -->
+      <div id="iframeLoader" class="hidden absolute inset-0 bg-[#0A2540]/85 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-10 pointer-events-none">
+        <div class="w-10 h-10 rounded-full border-4 border-teal-400/30 border-t-teal-400 animate-spin"></div>
+        <p class="text-xs font-bold uppercase tracking-widest text-teal-200">Loading Application...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. BOTTOM TAB BAR ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-md mx-auto grid grid-cols-3 px-2 py-1.5">
+      <button id="nav-home" onclick="showHub()" class="flex flex-col items-center justify-center py-1.5 gap-0.5 text-teal-600 dark:text-teal-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+        </svg>
+        <span class="text-[10px] font-bold">Home</span>
+      </button>
+
+      <button id="nav-inventory" onclick="openApp('inventory')" class="flex flex-col items-center justify-center py-1.5 gap-0.5 text-slate-400 dark:text-slate-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+        <span class="text-[10px] font-bold">Inventory</span>
+      </button>
+
+      <button id="nav-schedule" onclick="openApp('schedule')" class="flex flex-col items-center justify-center py-1.5 gap-0.5 text-slate-400 dark:text-slate-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span class="text-[10px] font-bold">On-Call</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const APPS = {
+      inventory: {
+        id: 'inventory',
+        title: 'OPC Inventory Live',
+        switchLabel: 'On-Call',
+        otherId: 'schedule',
+        url: './index.html'
+      },
+      schedule: {
+        id: 'schedule',
+        title: 'Organ Team On-Call',
+        switchLabel: 'Inventory',
+        otherId: 'inventory',
+        url: './schedule.html'
+      }
+    };
+
+    const OPC_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx4-nkLdcyRakYtCZLCPm63i4PaI5MmElvCkBQ3nptK7UoNqODJC2z7pLatzmu1WFxE/exec';
+
+    let currentAppId = null;
+    let hostMode = 'embedded'; // 'embedded' (default, works everywhere) | 'external' (GitHub Pages ./file.html)
+
+    // Embedded OPC Inventory State
+    let invItems = [
+      { name: 'Cardioplegia Set (Adult)', initial: 18 },
+      { name: 'Oxygenator Quadrox-i', initial: 7 },
+      { name: 'ECMO Cannula Kit 21Fr', initial: 4 },
+      { name: 'Heparin-Coated Tubing Pack', initial: 14 },
+      { name: 'Hemoconcentrator Filter', initial: 0 }
+    ];
+
+    // Embedded On-Call Schedule State
+    let schedState = {
+      view: 'week', // 'day' | 'week' | 'month' | '3month'
+      isManager: false,
+      anchorDate: new Date(2026, 11, 16),
+      team: [
+        { id: 'p1', name: 'Gladys Leonardo', role: 'Lead CCP', phone: '404-555-0141', hex: '#0D9488' },
+        { id: 'p2', name: 'Marcus Vance', role: 'Senior CCP', phone: '404-555-0188', hex: '#4F46E5' },
+        { id: 'p3', name: 'Elena Rostova', role: 'Cardiac CCP', phone: '404-555-0163', hex: '#E11D48' },
+        { id: 'p4', name: 'Devon Brooks', role: 'ECMO Specialist', phone: '404-555-0195', hex: '#D97706' }
+      ],
+      schedule: {}
+    };
+
+    const TIER_LABELS = ['1st Call', '2nd Call', '3rd Call', '4th Call'];
+
+    // Seed Dec 2026 schedule
+    (function seedSchedule() {
+      const ids = schedState.team.map(m => m.id);
+      for (let day = 1; day <= 31; day++) {
+        const key = `2026-12-${String(day).padStart(2, '0')}`;
+        const count = (day % 6 === 0 || day % 7 === 0) ? 4 : (day % 3 === 0 ? 3 : 2);
+        const start = day % ids.length;
+        const assignments = [];
+        for (let i = 0; i < count; i++) {
+          assignments.push(ids[(start + i) % ids.length]);
+        }
+        schedState.schedule[key] = {
+          assignments,
+          note: day % 6 === 0 ? 'Heart/Lung Transplant & ECMO Standby' : ''
+        };
+      }
+    })();
+
+    // 1. Theme Management
+    function initTheme() {
+      const saved = localStorage.getItem('piedmont_hub_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      if (sunIcon) sunIcon.classList.toggle('hidden', !isDark);
+      if (moonIcon) moonIcon.classList.toggle('hidden', isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('piedmont_hub_theme', isDark ? 'dark' : 'light');
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      if (sunIcon) sunIcon.classList.toggle('hidden', !isDark);
+      if (moonIcon) moonIcon.classList.toggle('hidden', isDark);
+    }
+
+    // 2. Display Today's Date
+    function renderTodayDate() {
+      const el = document.getElementById('todayDateLabel');
+      if (!el) return;
+      const now = new Date();
+      el.textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    // 3. Bottom Navigation Active State
+    function updateBottomNav(activeId) {
+      ['home', 'inventory', 'schedule'].forEach(id => {
+        const btn = document.getElementById(`nav-${id}`);
+        if (!btn) return;
+        const isActive = id === activeId;
+        btn.classList.toggle('text-teal-600', isActive);
+        btn.classList.toggle('dark:text-teal-400', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+        btn.classList.toggle('dark:text-slate-500', !isActive);
+      });
+    }
+
+    // 4. Open Hosted App
+    function openApp(appId) {
+      const app = APPS[appId];
+      if (!app) return;
+
+      currentAppId = appId;
+      document.getElementById('activeAppTitle').textContent = app.title;
+      document.getElementById('quickSwitchLabel').textContent = app.switchLabel;
+
+      document.getElementById('hubView').classList.add('hidden');
+      const hostView = document.getElementById('appHostView');
+      hostView.classList.remove('hidden');
+      hostView.classList.add('flex');
+
+      renderActiveHostView();
+      updateBottomNav(appId);
+    }
+
+    function toggleHostMode() {
+      hostMode = hostMode === 'embedded' ? 'external' : 'embedded';
+      renderActiveHostView();
+    }
+
+    function renderActiveHostView() {
+      if (!currentAppId) return;
+      const app = APPS[currentAppId];
+      const embeddedEl = document.getElementById('embeddedAppContainer');
+      const iframe = document.getElementById('appIframe');
+      const loader = document.getElementById('iframeLoader');
+
+      if (hostMode === 'embedded') {
+        loader.classList.add('hidden');
+        iframe.classList.add('hidden');
+        iframe.src = 'about:blank';
+        embeddedEl.classList.remove('hidden');
+
+        if (currentAppId === 'inventory') {
+          renderEmbeddedInventory(embeddedEl);
+          fetchLiveInventory();
+        } else {
+          renderEmbeddedSchedule(embeddedEl);
+        }
+      } else {
+        embeddedEl.classList.add('hidden');
+        iframe.classList.remove('hidden');
+        loader.classList.remove('hidden');
+
+        iframe.onload = () => loader.classList.add('hidden');
+        setTimeout(() => loader.classList.add('hidden'), 1500);
+        iframe.src = app.url;
+      }
+    }
+
+    // ---------- EMBEDDED APP 1: OPC INVENTORY LIVE ----------
+    function getInvStatus(stock) {
+      if (stock > 10) return { label: 'In Stock', cls: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30' };
+      if (stock > 0) return { label: 'Low Stock', cls: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30' };
+      return { label: 'Out of Stock', cls: 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/30' };
+    }
+
+    function renderEmbeddedInventory(container, syncLabel = 'Demo / Local Data Ready') {
+      const modeBar = `
+        <div class="max-w-md mx-auto mb-4 flex items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 py-2 shadow-sm">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-teal-500 status-pulse shrink-0"></span>
+            <span id="invSyncBadge" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">${syncLabel}</span>
+          </div>
+          <button onclick="toggleHostMode()" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-300 border border-slate-200 dark:border-slate-700 shrink-0">
+            File Mode
+          </button>
+        </div>
+      `;
+
+      const cards = invItems.map((item, idx) => {
+        const st = getInvStatus(item.initial);
+        return `
+          <div id="inv-card-${idx}" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm transition-opacity">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white leading-tight">${item.name}</h3>
+              <span id="inv-status-${idx}" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase border shrink-0 ${st.cls}">
+                ${st.label}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
+                <label class="block text-[10px] font-bold text-teal-600 dark:text-teal-400 uppercase mb-1">Restock (+)</label>
+                <input type="number" id="inv-add-${idx}" placeholder="0" class="w-full bg-transparent border-b border-slate-300 dark:border-slate-600 text-xl font-bold text-slate-900 dark:text-white outline-none" />
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
+                <label class="block text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase mb-1">Used (-)</label>
+                <input type="number" id="inv-used-${idx}" placeholder="0" class="w-full bg-transparent border-b border-slate-300 dark:border-slate-600 text-xl font-bold text-slate-900 dark:text-white outline-none" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <button onclick="updateInvStock(${idx})" class="flex-1 bg-[#0A2540] dark:bg-teal-600 hover:opacity-90 text-white py-3 rounded-2xl font-extrabold uppercase text-xs tracking-wide active:scale-95 transition">
+                Update Inventory
+              </button>
+              <div class="text-right min-w-[64px]">
+                <p class="text-[9px] font-bold text-slate-400 uppercase">In Stock</p>
+                <p id="inv-stock-${idx}" class="text-3xl font-black text-slate-900 dark:text-white leading-none">${item.initial}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="p-4 pb-24 max-w-md mx-auto">
+          <div class="text-center mb-4">
+            <h2 class="text-2xl font-black italic tracking-tighter text-[#0A2540] dark:text-white">OPC<span class="text-teal-500">LIVE</span></h2>
+            <p class="text-[10px] uppercase tracking-widest font-bold text-slate-500 dark:text-slate-400">Piedmont Perfusion Inventory</p>
+          </div>
+          ${modeBar}
+          <div class="space-y-4">${cards}</div>
+        </div>
+      `;
+    }
+
+    async function fetchLiveInventory() {
+      try {
+        const res = await fetch(OPC_SCRIPT_URL);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          invItems = data;
+          if (currentAppId === 'inventory' && hostMode === 'embedded') {
+            renderEmbeddedInventory(document.getElementById('embeddedAppContainer'), 'All Systems Synced (Live Sheet)');
+          }
+        }
+      } catch (e) {
+        const badge = document.getElementById('invSyncBadge');
+        if (badge) badge.textContent = 'Offline / Demo Mode Active';
+      }
+    }
+
+    async function updateInvStock(idx) {
+      const addVal = parseFloat(document.getElementById(`inv-add-${idx}`).value) || 0;
+      const usedVal = parseFloat(document.getElementById(`inv-used-${idx}`).value) || 0;
+      const newTotal = Math.max(0, (invItems[idx].initial + addVal) - usedVal);
+      invItems[idx].initial = newTotal;
+
+      const card = document.getElementById(`inv-card-${idx}`);
+      card.style.opacity = '0.6';
+
+      try {
+        await fetch(OPC_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({ name: invItems[idx].name, newStock: newTotal })
+        });
+      } catch (e) {
+        // Keep optimistic local update
+      } finally {
+        document.getElementById(`inv-stock-${idx}`).textContent = newTotal;
+        const st = getInvStatus(newTotal);
+        const stEl = document.getElementById(`inv-status-${idx}`);
+        stEl.textContent = st.label;
+        stEl.className = `px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase border shrink-0 ${st.cls}`;
+        document.getElementById(`inv-add-${idx}`).value = '';
+        document.getElementById(`inv-used-${idx}`).value = '';
+        card.style.opacity = '1';
+      }
+    }
+
+    // ---------- EMBEDDED APP 2: ORGAN PERFUSION ON-CALL ----------
+    function renderEmbeddedSchedule(container) {
+      const tabs = ['day', 'week', 'month', '3month'].map(v => {
+        const active = schedState.view === v;
+        return `<button onclick="schedState.view='${v}'; renderEmbeddedSchedule(document.getElementById('embeddedAppContainer'));"
+          class="py-1.5 rounded-lg text-xs font-bold transition ${active ? 'bg-white text-[#0A2540] shadow-sm' : 'text-slate-300 hover:text-white'}">
+          ${v === '3month' ? '3-Month' : v.charAt(0).toUpperCase() + v.slice(1)}
+        </button>`;
+      }).join('');
+
+      let bodyHtml = '';
+      if (schedState.view === 'week') {
+        const days = [14, 15, 16, 17, 18, 19, 20];
+        bodyHtml = days.map(day => {
+          const key = `2026-12-${day}`;
+          const entry = schedState.schedule[key] || { assignments: [], note: '' };
+          const isToday = day === 16;
+          const pills = entry.assignments.map((id, idx) => {
+            const m = schedState.team.find(t => t.id === id);
+            if (!m) return '';
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold text-white" style="background:${m.hex}">
+              <span class="text-[9px] bg-black/25 px-1 rounded">${idx + 1}</span> ${m.name}
+            </span>`;
+          }).join('');
+          return `
+            <div class="bg-white dark:bg-slate-900 border ${isToday ? 'border-teal-500 ring-2 ring-teal-500/20' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-3.5 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-slate-900 dark:text-white">Dec ${day}, 2026 ${isToday ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-600 dark:text-teal-300">TODAY</span>' : ''}</span>
+                <span class="text-[11px] font-semibold text-slate-400">${entry.assignments.length} on call</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">${pills}</div>
+              ${entry.note ? `<p class="mt-2 text-[11px] text-teal-600 dark:text-teal-400 font-semibold">${entry.note}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      } else if (schedState.view === 'day') {
+        const entry = schedState.schedule['2026-12-16'] || { assignments: [] };
+        bodyHtml = entry.assignments.map((id, idx) => {
+          const m = schedState.team.find(t => t.id === id);
+          if (!m) return '';
+          return `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-sm" style="border-left:5px solid ${m.hex}">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded text-white" style="background:${m.hex}">${TIER_LABELS[idx] || 'Reserve'}</span>
+                <h4 class="text-base font-extrabold text-slate-900 dark:text-white mt-1">${m.name}</h4>
+                <p class="text-xs text-slate-500">${m.role}</p>
+              </div>
+              <a href="tel:${m.phone}" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-teal-700 dark:text-teal-300">${m.phone}</a>
+            </div>
+          `;
+        }).join('');
+      } else {
+        bodyHtml = `<div class="grid grid-cols-7 gap-1.5">` + Array.from({ length: 31 }, (_, i) => {
+          const d = i + 1;
+          const entry = schedState.schedule[`2026-12-${String(d).padStart(2, '0')}`] || { assignments: [] };
+          const isToday = d === 16;
+          return `
+            <div class="bg-white dark:bg-slate-900 border ${isToday ? 'border-teal-500 ring-1 ring-teal-500' : 'border-slate-200 dark:border-slate-800'} rounded-xl p-1.5 min-h-[58px] flex flex-col justify-between">
+              <span class="text-[10px] font-extrabold ${isToday ? 'text-teal-600 dark:text-teal-400' : 'text-slate-600 dark:text-slate-300'}">${d}</span>
+              <div class="flex flex-wrap gap-0.5">
+                ${entry.assignments.map(id => {
+                  const m = schedState.team.find(t => t.id === id);
+                  return m ? `<span class="w-2 h-2 rounded-full" style="background:${m.hex}"></span>` : '';
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+
+      container.innerHTML = `
+        <div class="p-4 pb-24 max-w-2xl mx-auto space-y-4">
+          <div class="bg-[#0A2540] text-white rounded-3xl p-4 shadow-md space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-teal-300">Piedmont Hospital</p>
+                <h2 class="text-lg font-extrabold leading-tight">Organ Team On-Call</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="toggleManagerDemo()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border ${schedState.isManager ? 'bg-teal-500 border-teal-400 text-white' : 'bg-white/10 border-white/20 text-slate-100'}">
+                  ${schedState.isManager ? 'Manager ON' : 'Manager PIN'}
+                </button>
+                <button onclick="toggleHostMode()" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold bg-white/10 border border-white/20 text-teal-200">
+                  File Mode
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1 bg-white/10 p-1 rounded-xl">${tabs}</div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${schedState.team.map(m => `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${m.hex}"></span>${m.name}
+              </span>
+            `).join('')}
+          </div>
+
+          <div class="space-y-2.5">${bodyHtml}</div>
+        </div>
+      `;
+    }
+
+    function toggleManagerDemo() {
+      schedState.isManager = !schedState.isManager;
+      renderEmbeddedSchedule(document.getElementById('embeddedAppContainer'));
+    }
+
+    // 5. Return to Home Hub
+    function showHub() {
+      currentAppId = null;
+      const hostView = document.getElementById('appHostView');
+      hostView.classList.add('hidden');
+      hostView.classList.remove('flex');
+
+      document.getElementById('hubView').classList.remove('hidden');
+      updateBottomNav('home');
+    }
+
+    // 6. Quick Switch to the Other Hosted App
+    function switchToOtherApp() {
+      if (!currentAppId) return;
+      openApp(APPS[currentAppId].otherId);
+    }
+
+    // 7. Reload Active App
+    function reloadActiveApp() {
+      if (!currentAppId) return;
+      if (hostMode === 'embedded') {
+        renderActiveHostView();
+      } else {
+        const loader = document.getElementById('iframeLoader');
+        const iframe = document.getElementById('appIframe');
+        loader.classList.remove('hidden');
+        iframe.src = APPS[currentAppId].url + '?t=' + Date.now();
+        setTimeout(() => loader.classList.add('hidden'), 1500);
+      }
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderTodayDate();
+      updateBottomNav('home');
+    });
+  </script>
+</body>
+</html>
