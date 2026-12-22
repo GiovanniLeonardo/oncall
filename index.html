@@ -96,7 +96,7 @@
               <span class="inline-block w-1.5 h-1.5 rounded-full bg-teal-400"></span>
             </div>
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate leading-tight">
-              Organ Perfusion On-Call
+              PORT Team On-Call
             </h1>
           </div>
         </div>
@@ -552,14 +552,14 @@
 
         <!-- Sync Action Buttons -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-       <!--   <button onclick="saveGasUrlAndPull()"
+          <button onclick="saveGasUrlAndPull()"
             class="py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shadow-sm transition">
             Save & Pull From Sheet
-          </button> -->
-          <button onclick="pushScheduleToGoogleSheet(true)"
+          </button>
+         <!-- <button onclick="pushScheduleToGoogleSheet(true)"
             class="py-2.5 px-3 rounded-xl bg-[#0A2540] hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-extrabold shadow-sm transition">
             Push Local Data to Sheet
-          </button>
+          </button> -->
         </div>
 
         <div id="disconnectGasRow" class="hidden pt-1 flex justify-end">
@@ -699,8 +699,8 @@ function doPost(e) {
     // ---------- 2. APPLICATION STATE ----------
     let state = {
       view: 'week', // Default landing view: 'week' ('day' | 'week' | 'month' | '3month')
-      anchorDate: new Date(2026, 11, 6), // Sunday, Dec 6, 2026
-      todayDate: new Date(2026, 11, 6),
+      anchorDate: new Date(),
+      todayDate: new Date(),
       selectedPersonFilter: 'all', // 'all' or member.id
       isManager: false,
       pendingSyncAction: null, // 'modal' | 'pull' when PIN prompt is triggered from Sync controls
@@ -1190,9 +1190,11 @@ function doPost(e) {
     }
 
     function jumpToToday() {
+      state.todayDate = new Date();
       state.anchorDate = new Date(state.todayDate);
       renderAll();
-      showToast('Jumped to Today (Dec 6, 2026)');
+      const label = state.todayDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      showToast(`Jumped to Today (${label})`);
     }
 
     function navigatePeriod(delta) {
@@ -2319,7 +2321,7 @@ function doPost(e) {
     function openExportModal() {
       const start = startOfWeek(state.anchorDate);
       const lines = [
-        'PIEDMONT HOSPITAL — ORGAN PERFUSION ON-CALL',
+        'PIEDMONT HOSPITAL — PORT Team ON-CALL',
         `Week of ${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
         '----------------------------------------'
       ];
