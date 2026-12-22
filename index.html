@@ -158,7 +158,7 @@
   </div>
 
   <!-- ==================== 2. HOSTED APP VIEW ==================== -->
-  <div id="appHostView" class="hidden flex-col flex-1 h-screen overflow-hidden">
+  <div id="appHostView" class="hidden fixed inset-0 z-20 flex-col pb-[60px] bg-slate-50 dark:bg-slate-950">
     <!-- Compact Top Bar -->
     <header class="bg-[#0A2540] text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-md shrink-0 z-20">
       <button onclick="showHub()"
@@ -187,7 +187,7 @@
     </header>
 
     <!-- Full-Height App Container -->
-    <div class="app-frame-wrapper relative w-full bg-slate-100 dark:bg-slate-900 flex-1 overflow-hidden">
+    <div class="app-frame-wrapper relative w-full bg-slate-100 dark:bg-slate-900 flex-1 min-h-0 overflow-hidden">
       <!-- Embedded Working App Container (Default: works everywhere with zero dark screen) -->
       <div id="embeddedAppContainer" class="w-full h-full overflow-y-auto bg-slate-50 dark:bg-slate-950"></div>
 
@@ -195,8 +195,9 @@
       <iframe
         id="appIframe"
         title="Hosted Organ Team App"
-        class="hidden w-full h-full border-0 bg-slate-50 dark:bg-slate-900"
+        class="hidden w-full h-full border-0 bg-slate-50 dark:bg-slate-900 block"
         allow="clipboard-read; clipboard-write"
+        style="-webkit-overflow-scrolling: touch;"
       ></iframe>
 
       <!-- Subtle Loading Overlay -->
