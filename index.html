@@ -107,7 +107,7 @@
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2">
-            <h2 class="text-base font-extrabold text-slate-900 dark:text-white truncate">OPC Inventory Live</h2>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white truncate">Kidney Inventory Live</h2>
             <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-teal-500/15 text-teal-700 dark:text-teal-300">Live</span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
@@ -241,10 +241,10 @@
     const APPS = {
       inventory: {
         id: 'inventory',
-        title: 'OPC Inventory Live',
+        title: 'Kidney Inventory Live',
         switchLabel: 'On-Call',
         otherId: 'schedule',
-        url: './index.html'
+        url: './inventory.html'
       },
       schedule: {
         id: 'schedule',
@@ -258,7 +258,7 @@
     const OPC_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx4-nkLdcyRakYtCZLCPm63i4PaI5MmElvCkBQ3nptK7UoNqODJC2z7pLatzmu1WFxE/exec';
 
     let currentAppId = null;
-    let hostMode = 'embedded'; // 'embedded' (default, works everywhere) | 'external' (GitHub Pages ./file.html)
+    let hostMode = 'external'; // 'external' (GitHub Pages ./file.html) | 'embedded'
 
     // Embedded OPC Inventory State
     let invItems = [
@@ -403,7 +403,7 @@
       }
     }
 
-    // ---------- EMBEDDED APP 1: OPC INVENTORY LIVE ----------
+    // ---------- EMBEDDED APP 1: Kidney INVENTORY LIVE ----------
     function getInvStatus(stock) {
       if (stock > 10) return { label: 'In Stock', cls: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30' };
       if (stock > 0) return { label: 'Low Stock', cls: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30' };
