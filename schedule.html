@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0A2540" />
-  <title>Piedmont Perfusion | On-Call Schedule</title>
+  <title>Piedmont Organ Team | On-Call Schedule</title>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -384,7 +384,7 @@
     <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl animate-slide-up">
       <div class="px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Perfusion Team Roster</h3>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Organ Team Roster</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">Assign unique colors, roles & pager numbers</p>
         </div>
         <button onclick="closeModal('rosterModal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
@@ -783,16 +783,16 @@ function doPost(e) {
     // ---------- 4. SEED DATA (3 FULL MONTHS STARTING DEC 2026) ----------
     function buildDefaultData() {
       const defaultTeam = [
-        { id: 'p1',  name: 'Aaron',   role: 'Organ Perfusionist, CCP',             phone: '404-555-0101', colorId: 'sky' },
-        { id: 'p2',  name: 'Ella',    role: 'Organ Perfusionist, CCP',             phone: '404-555-0102', colorId: 'lilac' },
-        { id: 'p3',  name: 'Erin',    role: 'Organ Perfusionist, CCP',             phone: '404-555-0103', colorId: 'softgreen' },
-        { id: 'p4',  name: 'Gladys',  role: 'Organ Perfusionist (Orientation)',    phone: '404-555-0104', colorId: 'sage' },
-        { id: 'p5',  name: 'Jessica', role: 'Organ Perfusionist, CCP',             phone: '404-555-0105', colorId: 'mint' },
-        { id: 'p6',  name: 'Kymm',    role: 'Organ Perfusionist, CCP',             phone: '404-555-0106', colorId: 'coral' },
-        { id: 'p7',  name: 'Lorenzo', role: 'Organ Perfusionist, CCP',             phone: '404-555-0107', colorId: 'lavender' },
-        { id: 'p8',  name: 'Missy',   role: 'Organ Perfusionist, CCP',             phone: '404-555-0108', colorId: 'softrose' },
-        { id: 'p9',  name: 'Rosa',    role: 'Organ Perfusionist, CCP',             phone: '404-555-0109', colorId: 'peach' },
-        { id: 'p10', name: 'Stacy',   role: 'Organ Perfusionist, CCP',             phone: '404-555-0110', colorId: 'paleyellow' }
+        { id: 'p1',  name: 'Aaron',   role: 'Organ Procurement, Specialist',    phone: '123-555-0101', colorId: 'sky' },
+        { id: 'p2',  name: 'Ella',    role: 'Organ Procurement, Specialist',    phone: '123-555-0102', colorId: 'lilac' },
+        { id: 'p3',  name: 'Erin',    role: 'Organ Procurement, Specialist',    phone: '123-555-0103', colorId: 'softgreen' },
+        { id: 'p4',  name: 'Gladys',  role: 'Organ Procurement, Specialist',    phone: '123-555-0104', colorId: 'sage' },
+        { id: 'p5',  name: 'Jessica', role: 'Organ Procurement, Specialist',    phone: '123-555-0105', colorId: 'mint' },
+        { id: 'p6',  name: 'Kymm',    role: 'Organ Procurement, Manager',       phone: '123-555-0106', colorId: 'coral' },
+        { id: 'p7',  name: 'Lorenzo', role: 'Organ Procurement, Specialist',    phone: '123-555-0107', colorId: 'lavender' },
+        { id: 'p8',  name: 'Missy',   role: 'Organ Procurement, Specialist',    phone: '123-555-0108', colorId: 'softrose' },
+        { id: 'p9',  name: 'Rosa',    role: 'Organ Procurement, Specialist',    phone: '123-555-0109', colorId: 'peach' },
+        { id: 'p10', name: 'Stacy',   role: 'Organ Procurement, Specialist',    phone: '123-555-0110', colorId: 'paleyellow' }
       ];
 
       const schedule = {};
@@ -1409,7 +1409,7 @@ function doPost(e) {
         `;
       }
 
-      // Call Slots List (1 to 4)
+      // Call Slots List (1 to 5)
       if (assignments.length === 0) {
         html += `
           <div class="text-center py-10 px-4 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800">
@@ -1800,7 +1800,7 @@ function doPost(e) {
                 isToday ? 'text-teal-700 dark:text-teal-300' : 'text-slate-700 dark:text-slate-300'
               }">${day}</span>
 
-              <!-- Stacked Color Dots for 1 to 4 On-Call Staff -->
+              <!-- Stacked Color Dots for 1 to 5 On-Call Staff -->
               <div class="flex items-center justify-center gap-0.5 flex-wrap max-w-full">
                 ${assignments.map((memberId, idx) => {
                   const member = getMember(memberId);
@@ -2186,6 +2186,64 @@ function doPost(e) {
       }
     }
 
+    // ---------- 11. TEAM ROSTER MANAGER ----------
+    function openRosterModal() {
+      resetMemberForm();
+      renderRosterList();
+      openModal('rosterModal');
+    }
+
+    function getTakenColorsMap(excludeMemberId = '') {
+      const map = {};
+      state.team.forEach(m => {
+        if (m.id !== excludeMemberId && m.colorId) {
+          map[m.colorId] = m.name;
+        }
+      });
+      return map;
+    }
+
+    function renderColorPicker() {
+      const picker = document.getElementById('colorPalettePicker');
+      const label = document.getElementById('selectedColorName');
+      if (!picker) return;
+
+      const editingId = document.getElementById('editMemberId').value;
+      const takenMap = getTakenColorsMap(editingId);
+
+      picker.innerHTML = COLOR_PALETTE.map(c => {
+        const isSelected = c.id === state.selectedColorId;
+        const ownerName = takenMap[c.id];
+        return `
+          <button type="button"
+            onclick="selectRosterColor('${c.id}')"
+            title="${ownerName ? `Used by ${escapeHtml(ownerName)}` : c.name}"
+            class="w-7 h-7 rounded-full border-2 transition relative flex items-center justify-center ${
+              isSelected
+                ? 'border-slate-900 dark:border-white scale-110 shadow-sm'
+                : ownerName
+                  ? 'border-transparent opacity-40 cursor-not-allowed'
+                  : 'border-white dark:border-slate-700 hover:scale-105'
+            }"
+            style="background-color: ${c.hex}"
+            ${ownerName ? 'disabled' : ''}>
+            ${ownerName ? '<span class="text-[10px] font-black text-slate-900/70">✕</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      if (label) {
+        const selected = getColorObj(state.selectedColorId);
+        const usedCount = Object.keys(takenMap).length;
+        label.textContent = `Selected: ${selected.name} (${COLOR_PALETTE.length - usedCount} of ${COLOR_PALETTE.length} colors free)`;
+      }
+    }
+
+    function selectRosterColor(colorId) {
+      state.selectedColorId = colorId;
+      renderColorPicker();
+    }
+
     function renderRosterList() {
       const container = document.getElementById('rosterListContainer');
       container.innerHTML = state.team.map(member => {
@@ -2484,12 +2542,12 @@ function doPost(e) {
         }
       });
 
-      // Automatic real-time background polling every 30 seconds (only when tab is visible)
+      // Automatic real-time background polling every 60 seconds (only when tab is visible)
       setInterval(() => {
         if (document.visibilityState === 'visible' && state.gasUrl && !state.editingDateStr) {
           pullScheduleFromGoogleSheet(false);
         }
-      }, 30000);
+      }, 60000);
     };
   </script>
 </body>
