@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Perfusion Weekly Hours</title>
+  <style>
+    .glass {
+      background: rgba(31, 41, 55, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-4 font-sans antialiased">
+
+  <div class="max-w-md mx-auto pb-12">
+    <!-- Header -->
+    <div class="text-center mb-5 mt-3">
+      <h1 class="text-3xl font-black text-white italic tracking-tighter">
+        WEEKLY<span class="text-cyan-400">HOURS</span>
+      </h1>
+      <p id="sync-status" class="text-slate-400 text-[10px] uppercase tracking-widest font-bold mt-1">
+        Connecting to Google Sheet...
+      </p>
+    </div>
+
+    <!-- Member Selector + Weekly Total Summary Card -->
+    <div class="glass border border-slate-700 rounded-[2rem] p-5 shadow-2xl mb-5">
+      <label for="member-select" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
+        Team Member
+      </label>
+      <select id="member-select" onchange="renderWeek()"
+        class="w-full bg-slate-800 border border-slate-600 focus:border-cyan-400 rounded-2xl px-4 py-3.5 text-base font-bold text-white outline-none transition-colors mb-5 cursor-pointer">
+      </select>
+
+      <!-- Fiscal Week Navigation (Mon - Sun) -->
+      <div class="flex items-center justify-between bg-slate-800/70 border border-slate-700 rounded-2xl p-2 mb-5">
+        <button onclick="shiftWeek(-7)" aria-label="Previous Week"
+          class="w-11 h-11 rounded-xl bg-slate-700/70 hover:bg-slate-600 font-black text-lg text-white active:scale-95 transition flex items-center justify-center">
+          &lt;
+        </button>
+        <div class="text-center px-2">
+          <p id="fw-badge" class="text-[10px] font-black uppercase tracking-widest text-cyan-400">FW 53</p>
+          <p id="week-range" class="text-xs font-bold text-white mt-0.5">Dec 28 – Jan 3</p>
+        </div>
+        <button onclick="shiftWeek(7)" aria-label="Next Week"
+          class="w-11 h-11 rounded-xl bg-slate-700/70 hover:bg-slate-600 font-black text-lg text-white active:scale-95 transition flex items-center justify-center">
+          &gt;
+        </button>
+      </div>
+
+      <!-- Total Hours Display -->
+      <div class="flex items-end justify-between mb-3">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Weekly Total</p>
+          <p id="week-total" class="text-5xl font-black text-white leading-none tabular-nums mt-1">0.0</p>
+        </div>
+        <div class="text-right">
+          <span id="ot-badge" class="hidden inline-block px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-400 border border-amber-500/40">
+            +0.0 OT
+          </span>
+          <p id="goal-text" class="text-xs font-bold text-slate-400 mt-1">of 40.0 hrs</p>
+        </div>
+      </div>
+
+      <!-- 40-Hour Progress Bar -->
+      <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+        <div id="progress-bar" class="h-full bg-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Daily Entry Rows Card (Mon - Sun) -->
+    <div class="glass border border-slate-700 rounded-[2rem] p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xs font-black uppercase tracking-widest text-slate-400">Daily Hours &amp; Location</h2>
+        <button id="save-btn" onclick="saveAllVisibleDays()"
+          class="text-[10px] font-black uppercase tracking-wider px-4 py-2 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 active:scale-95 transition shadow-lg">
+          Save Week
+        </button>
+      </div>
+      <div id="days-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-600 text-white text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-full shadow-2xl opacity-0 pointer-events-none transition-all duration-300 whitespace-nowrap"></div>
+
+  <script>
+    // Your live Google Apps Script Web App URL
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbx4-nkLdcyRakYtCZLCPm63i4PaI5MmElvCkBQ3nptK7UoNqODJC2z7pLatzmu1WFxE/exec';
+
+    // 10-person team roster
+    const ROSTER = ['Lorenzo', 'Missy', 'Jessica', 'Aaron', 'Gladys', 'Erin', 'Ella', 'Rosa', 'Stacy', 'Kymm'];
+    const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const WEEKLY_GOAL = 40;
+
+    // Keyed by "Name|YYYY-MM-DD" -> { hours, note }
+    let entriesMap = {};
+    let currentMonday = getMonday(new Date());
+    let toastTimer = null;
+
+    function getMonday(d) {
+      const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = date.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      date.setDate(date.getDate() + diff);
+      return date;
+    }
+
+    function toISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getISOWeekNumber(date) {
+      const temp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = temp.getUTCDay() || 7;
+      temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+      return Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function formatShortDate(d) {
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      if (toastTimer) clearTimeout(toastTimer);
+      t.innerText = msg;
+      t.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 border text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-full shadow-2xl transition-all duration-300 whitespace-nowrap ${
+        isError
+          ? 'bg-red-950/95 border-red-500 text-red-200'
+          : 'bg-slate-800/95 border-cyan-500/60 text-cyan-200'
+      } opacity-100 translate-y-0`;
+      toastTimer = setTimeout(() => {
+        t.classList.remove('opacity-100', 'translate-y-0');
+        t.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function initRoster() {
+      const sel = document.getElementById('member-select');
+      const saved = localStorage.getItem('timeclock_user');
+      sel.innerHTML = '';
+      ROSTER.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+      if (saved && ROSTER.includes(saved)) {
+        sel.value = saved;
+      }
+    }
+
+    function shiftWeek(days) {
+      currentMonday.setDate(currentMonday.getDate() + days);
+      renderWeek();
+    }
+
+    function updateDayData(i) {
+      const name = document.getElementById('member-select').value;
+      const d = new Date(currentMonday);
+      d.setDate(d.getDate() + i);
+      const key = `${name}|${toISO(d)}`;
+
+      const hrInput = document.getElementById(`hr-${i}`);
+      const noteInput = document.getElementById(`note-${i}`);
+
+      let val = parseFloat(hrInput?.value);
+      if (isNaN(val) || val < 0) val = 0;
+      if (val > 24) {
+        val = 24;
+        if (hrInput) hrInput.value = 24;
+      }
+
+      const note = noteInput ? noteInput.value : '';
+
+      if ((hrInput && hrInput.value !== '') || note.trim() !== '') {
+        entriesMap[key] = { hours: hrInput && hrInput.value !== '' ? val : 0, note };
+      } else {
+        delete entriesMap[key];
+      }
+
+      recalcTotal();
+    }
+
+    function recalcTotal() {
+      const name = document.getElementById('member-select').value;
+      let total = 0;
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(currentMonday);
+        d.setDate(d.getDate() + i);
+        const key = `${name}|${toISO(d)}`;
+        total += entriesMap[key]?.hours || 0;
+      }
+
+      document.getElementById('week-total').innerText = total.toFixed(1);
+      const pct = Math.min(100, (total / WEEKLY_GOAL) * 100);
+      const bar = document.getElementById('progress-bar');
+      bar.style.width = `${pct}%`;
+
+      const otBadge = document.getElementById('ot-badge');
+      if (total > WEEKLY_GOAL) {
+        bar.className = 'h-full bg-amber-400 rounded-full transition-all duration-300';
+        otBadge.classList.remove('hidden');
+        otBadge.innerText = `+${(total - WEEKLY_GOAL).toFixed(1)} OT`;
+      } else {
+        bar.className = 'h-full bg-cyan-400 rounded-full transition-all duration-300';
+        otBadge.classList.add('hidden');
+      }
+    }
+
+    function renderWeek() {
+      const name = document.getElementById('member-select').value;
+      localStorage.setItem('timeclock_user', name);
+
+      const sunday = new Date(currentMonday);
+      sunday.setDate(sunday.getDate() + 6);
+
+      document.getElementById('fw-badge').innerText = `FW ${getISOWeekNumber(currentMonday)}`;
+      document.getElementById('week-range').innerText = `${formatShortDate(currentMonday)} – ${formatShortDate(sunday)}`;
+
+      const todayISO = toISO(new Date());
+      const container = document.getElementById('days-list');
+      container.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(currentMonday);
+        d.setDate(d.getDate() + i);
+        const iso = toISO(d);
+        const entry = entriesMap[`${name}|${iso}`] || { hours: '', note: '' };
+        const val = entry.hours > 0 ? entry.hours : '';
+        const isToday = iso === todayISO;
+
+        container.innerHTML += `
+          <div class="p-3.5 rounded-2xl border transition-colors ${
+            isToday ? 'bg-cyan-500/10 border-cyan-500/50' : 'bg-slate-800/60 border-slate-700/60'
+          }">
+            <div class="flex items-center justify-between mb-2.5">
+              <div>
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-black ${isToday ? 'text-cyan-300' : 'text-white'}">${DAY_NAMES[i]}</p>
+                  ${isToday ? '<span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Today</span>' : ''}
+                </div>
+                <p class="text-[10px] font-bold text-slate-400">${formatShortDate(d)}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="hr-${i}" type="number" step="0.5" min="0" max="24" placeholder="0"
+                  value="${val}" oninput="updateDayData(${i})"
+                  class="w-20 bg-slate-900 border border-slate-600 focus:border-cyan-400 rounded-xl px-3 py-1.5 text-right text-lg font-black text-white outline-none tabular-nums transition-colors" />
+                <span class="text-[10px] font-bold uppercase text-slate-400 w-6">hrs</span>
+              </div>
+            </div>
+            <input id="note-${i}" type="text" placeholder="Where did you work? (e.g., OR 4, Remote, Travel)"
+              value="${escapeAttr(entry.note)}" oninput="updateDayData(${i})"
+              class="w-full bg-slate-900/80 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none transition-colors" />
+          </div>
+        `;
+      }
+
+      recalcTotal();
+    }
+
+    async function saveAllVisibleDays() {
+      const name = document.getElementById('member-select').value;
+      const btn = document.getElementById('save-btn');
+      const payloads = [];
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(currentMonday);
+        d.setDate(d.getDate() + i);
+        const iso = toISO(d);
+        const hours = parseFloat(document.getElementById(`hr-${i}`)?.value) || 0;
+        const note = (document.getElementById(`note-${i}`)?.value || '').trim();
+        if (hours > 0 || note !== '' || entriesMap[`${name}|${iso}`] !== undefined) {
+          payloads.push({ type: 'timelog', name, date: iso, hours, note });
+        }
+      }
+
+      if (payloads.length === 0) {
+        showToast('Nothing to save yet', true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+
+      try {
+        for (const body of payloads) {
+          await fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify(body)
+          });
+        }
+        showToast(`${name}'s week synced`);
+      } catch (e) {
+        showToast('Sync failed', true);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Save Week';
+      }
+    }
+
+    async function loadRemoteData() {
+      const statusEl = document.getElementById('sync-status');
+      try {
+        const res = await fetch(`${scriptURL}?mode=timelog&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        (data.entries || []).forEach(e => {
+          entriesMap[`${e.name}|${e.date}`] = { hours: e.hours, note: e.note || '' };
+        });
+        statusEl.innerText = 'All Systems Synced';
+        statusEl.className = 'text-green-500 text-[10px] uppercase tracking-widest font-bold mt-1';
+      } catch (e) {
+        statusEl.innerText = 'Offline - Check Connection';
+        statusEl.className = 'text-yellow-400 text-[10px] uppercase tracking-widest font-bold mt-1';
+      }
+      renderWeek();
+    }
+
+    initRoster();
+    loadRemoteData();
+  </script>
+</body>
+</html>
